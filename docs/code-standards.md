@@ -25,8 +25,12 @@ marked _(review)_.
 
 ## Structure
 
-- Import across folders through the `~/` alias (`~/pond/core/math`). Sibling files use `./`.
-  Parent-relative imports (`../`) are rejected by Biome `noRestrictedImports`.
+- Every import from `src` goes through the `~/` alias (`~/pond/core/math`), including files in the
+  same folder. Relative imports (`./`, `../`) are rejected by Biome `noRestrictedImports`.
+- Class state lives in `#private` fields; no TypeScript parameter properties
+  (`erasableSyntaxOnly`). Read-only access goes through getters.
+- Unit tests: one `describe` per module named after it in plain words, `it` sentences in the
+  present tense, seeded randomness, no mocks. E2E: one `test.describe` per behaviour group.
 - `src/pond/**` is framework-free. It must not import from Astro (Biome-enforced).
 - Dependencies flow one way: `core` ← `render` / `scenery` ← `effects` / `koi` ← `app`
   (Biome-enforced per folder).
