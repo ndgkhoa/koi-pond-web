@@ -48,7 +48,7 @@ bun run dev            # http://localhost:4321
 Optional `.env` (see `.env.example`):
 
 ```bash
-SITE_URL=https://koi-pond-web.<subdomain>.workers.dev
+SITE_URL=https://koi-pond.<subdomain>.workers.dev
 PUBLIC_CF_WEB_ANALYTICS_TOKEN=
 ```
 

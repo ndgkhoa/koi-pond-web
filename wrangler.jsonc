@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "koi-pond-web",
+  "name": "koi-pond",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",

@@ -5,7 +5,7 @@ the `assets` binding in `wrangler.jsonc`. Static asset requests on Workers are f
 
 ```jsonc
 {
-  "name": "koi-pond-web",
+  "name": "koi-pond",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }
@@ -30,8 +30,8 @@ bun run build
 bun run deploy                      # = wrangler deploy
 ```
 
-Wrangler creates the Worker `koi-pond-web` and prints its URL:
-`https://koi-pond-web.<your-subdomain>.workers.dev`. Open it and check that the pond renders.
+Wrangler creates the Worker `koi-pond` and prints its URL:
+`https://koi-pond.<your-subdomain>.workers.dev`. Open it and check that the pond renders.
 
 > `bunx wrangler deploy --dry-run` validates `wrangler.jsonc` without uploading anything.
 
@@ -48,7 +48,7 @@ Web Analytics is cookie-free and does not track individuals, so no consent banne
 5. Put it in a local `.env` (git-ignored; see `.env.example`):
 
    ```bash
-   SITE_URL=https://koi-pond-web.<your-subdomain>.workers.dev
+   SITE_URL=https://koi-pond.<your-subdomain>.workers.dev
    PUBLIC_CF_WEB_ANALYTICS_TOKEN=<token>
    ```
 
@@ -86,7 +86,7 @@ GitHub → repo **Settings** → **Secrets and variables** → **Actions**, or w
 ```bash
 gh secret set CLOUDFLARE_API_TOKEN          # paste the API token
 gh secret set CLOUDFLARE_ACCOUNT_ID         # paste the account ID
-gh variable set SITE_URL --body "https://koi-pond-web.<your-subdomain>.workers.dev"
+gh variable set SITE_URL --body "https://koi-pond.<your-subdomain>.workers.dev"
 gh variable set PUBLIC_CF_WEB_ANALYTICS_TOKEN --body "<web analytics token>"
 ```
 
@@ -109,7 +109,7 @@ push to main → CI (lint, typecheck, unit, e2e) ─┬─ success → Deploy �
 
 ## 4. Custom domain (optional)
 
-Dashboard → **Workers & Pages** → `koi-pond-web` → **Settings** → **Domains & Routes** →
+Dashboard → **Workers & Pages** → `koi-pond` → **Settings** → **Domains & Routes** →
 **Add** → **Custom domain**. The domain's zone must be on Cloudflare. Then:
 
 1. Update the `SITE_URL` variable (and `.env`) to the new origin.
@@ -123,7 +123,7 @@ bunx wrangler deployments list
 bunx wrangler rollback                      # back to the previous deployment
 ```
 
-Or use Dashboard → `koi-pond-web` → **Deployments** → **Rollback**.
+Or use Dashboard → `koi-pond` → **Deployments** → **Rollback**.
 
 ## Troubleshooting
 
