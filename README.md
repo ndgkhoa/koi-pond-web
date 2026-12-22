@@ -89,7 +89,6 @@ tests/
 └── e2e/            smoke, interaction, resize, reduced motion, axe
 ```
 
-
 ---
 
 ## Documentation
