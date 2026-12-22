@@ -12,7 +12,7 @@ Web Analytics is cookie-free.
 
 Deploy `dist/` with `wrangler deploy` using an assets-only `wrangler.jsonc` (no Worker script).
 Enable Cloudflare Web Analytics through a build-time token (`PUBLIC_CF_WEB_ANALYTICS_TOKEN`),
-rendered only when set. CI deploys after CI passes on `main`, behind an opt-in variable.
+rendered only when set. CI deploys after CI passes on `main`, once the `SITE_URL` variable is set.
 
 ## Consequences
 

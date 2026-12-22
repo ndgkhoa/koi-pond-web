@@ -66,7 +66,8 @@ only renders the beacon when the variable is set, so local builds send nothing.
 ## 3. Deploy automatically from GitHub
 
 `.github/workflows/deploy.yml` deploys after the **CI** workflow succeeds on `main`, and can also
-be run by hand (**Actions → Deploy → Run workflow**). It is disabled until you opt in.
+be run by hand (**Actions → Deploy → Run workflow**). It stays skipped until the `SITE_URL` variable is set,
+so it does not fail before the Cloudflare secrets exist.
 
 ### 3.1 Create an API token
 
@@ -87,16 +88,14 @@ gh secret set CLOUDFLARE_API_TOKEN          # paste the API token
 gh secret set CLOUDFLARE_ACCOUNT_ID         # paste the account ID
 gh variable set SITE_URL --body "https://koi-pond-web.<your-subdomain>.workers.dev"
 gh variable set PUBLIC_CF_WEB_ANALYTICS_TOKEN --body "<web analytics token>"
-gh variable set CLOUDFLARE_DEPLOY_ENABLED --body "true"
 ```
 
-| Name                            | Kind     | Used for                                   |
-| ------------------------------- | -------- | ------------------------------------------ |
-| `CLOUDFLARE_API_TOKEN`          | secret   | wrangler authentication                    |
-| `CLOUDFLARE_ACCOUNT_ID`         | secret   | target account                             |
-| `SITE_URL`                      | variable | canonical URL and Open Graph at build time |
-| `PUBLIC_CF_WEB_ANALYTICS_TOKEN` | variable | analytics beacon (public value)            |
-| `CLOUDFLARE_DEPLOY_ENABLED`     | variable | `true` switches the deploy job on          |
+| Name                            | Kind     | Used for                                  |
+| ------------------------------- | -------- | ----------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`          | secret   | wrangler authentication                   |
+| `CLOUDFLARE_ACCOUNT_ID`         | secret   | target account                            |
+| `SITE_URL`                      | variable | canonical URL, Open Graph; enables deploy |
+| `PUBLIC_CF_WEB_ANALYTICS_TOKEN` | variable | analytics beacon (public value)           |
 
 The workflow uses a GitHub **environment** called `production`, which is created on first run.
 Add required reviewers under **Settings → Environments** if you want a manual gate.
@@ -131,6 +130,6 @@ Or use Dashboard → `koi-pond-web` → **Deployments** → **Rollback**.
 | Symptom                                    | Cause / fix                                                               |
 | ------------------------------------------ | ------------------------------------------------------------------------- |
 | `Authentication error [code: 10000]` in CI | Token lacks _Workers Scripts: Edit_ or is scoped to the wrong account     |
-| Deploy job skipped                         | `CLOUDFLARE_DEPLOY_ENABLED` is not `true`, or CI did not succeed          |
+| Deploy job skipped                         | `SITE_URL` variable is not set, or CI did not succeed                     |
 | No analytics data                          | Token missing at build time, or an ad blocker is blocking `beacon.min.js` |
 | Wrong canonical URL                        | `SITE_URL` not set for the build                                          |
