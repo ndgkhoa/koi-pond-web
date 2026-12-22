@@ -1,8 +1,11 @@
 # koi-pond-web
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ndgkhoa/koi-pond-web/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/ndgkhoa/koi-pond-web/actions/workflows/ci.yml)
+[![CD](https://img.shields.io/github/actions/workflow/status/ndgkhoa/koi-pond-web/deploy.yml?branch=main&label=CD&logo=githubactions&logoColor=white)](https://github.com/ndgkhoa/koi-pond-web/actions/workflows/deploy.yml)
 [![Release](https://img.shields.io/github/v/release/ndgkhoa/koi-pond-web?sort=semver&label=Release&color=orange)](https://github.com/ndgkhoa/koi-pond-web/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
+**Live:** [koi-pond.ndgkhoa.workers.dev](https://koi-pond.ndgkhoa.workers.dev)
 
 A night-time **koi pond seen from above**, drawn entirely with coloured ASCII glyphs on a canvas.
 Six koi swim between lily pads and lotus flowers, sakura petals drift on the wind, the moon
