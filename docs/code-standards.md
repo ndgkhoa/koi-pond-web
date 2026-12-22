@@ -75,4 +75,5 @@ Biome 2 (`biome.json`) on the recommended preset, with stricter rules:
 - Conventional Commits, enforced by commitlint (`header-max-length` 100).
 - Messages describe the change, never plan phases or finding codes.
 - `pre-commit`: lint-staged runs Biome. `pre-push`: typecheck and unit tests.
+- semantic-release cuts versions, tags and `CHANGELOG.md` from `main`; never edit them by hand.
 - Never commit `.env*` (only `.env.example`).

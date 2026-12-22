@@ -103,14 +103,6 @@ tests/
 
 ---
 
-## Contributing
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org) and are checked by
-commitlint. `pre-commit` runs Biome on staged files, and `pre-push` runs typecheck and unit tests.
-Versions, tags and `CHANGELOG.md` are produced by semantic-release from `main`.
-
----
-
 ## License
 
 [MIT](LICENSE) © 2026 ndgkhoa
