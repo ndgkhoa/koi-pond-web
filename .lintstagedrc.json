@@ -1,0 +1,3 @@
+{
+  "*.{ts,astro,js,mjs,json,jsonc,css}": "biome check --write --no-errors-on-unmatched"
+}

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        },
+        "noForEach": "error",
+        "useSimplifiedLogicExpression": "error",
+        "useLiteralKeys": "off"
+      },
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error",
+        "noUnusedFunctionParameters": "error"
+      },
+      "style": {
+        "noDefaultExport": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noNestedTernary": "error",
+        "useConst": "error",
+        "useImportType": "error",
+        "useExportType": "error",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false
+          }
+        },
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        },
+        "useForOf": "error",
+        "useShorthandAssign": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["../*", "../**"],
+                "message": "Import through the ~/ alias instead of a parent-relative path."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noConsole": "error",
+        "noEvolvingTypes": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["astro.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["*.config.ts", "**/*.astro"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConst": "off",
+            "useImportType": "off"
+          },
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                  },
+                  {
+                    "group": [
+                      "~/pond/render/*",
+                      "~/pond/scenery/*",
+                      "~/pond/effects/*",
+                      "~/pond/koi/*",
+                      "~/pond/app/*"
+                    ],
+                    "message": "core/ is the bottom layer: math, random, stage and canvas helpers only."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/render/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                  },
+                  {
+                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
+                    "message": "render/ must not depend on effects, koi or app."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/scenery/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                  },
+                  {
+                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
+                    "message": "scenery/ must not depend on effects, koi or app."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/effects/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                  },
+                  {
+                    "group": ["~/pond/koi/*", "~/pond/app/*"],
+                    "message": "effects/ must not depend on koi or app."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/koi/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                  },
+                  {
+                    "group": ["~/pond/app/*"],
+                    "message": "koi/ must not depend on app."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
