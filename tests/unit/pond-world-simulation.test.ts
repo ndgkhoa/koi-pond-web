@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { PondWorld } from '~/pond/app/pond-world';
+import { createMotionPreference } from '~/pond/core/motion';
+import { createRandom } from '~/pond/core/random';
+import { createStage } from '~/pond/core/stage';
+import { MAX_FOOD_PELLETS } from '~/pond/effects/koi-food';
+
+const simulate = (world: PondWorld, seconds: number, onStep?: (time: number) => void) => {
+  const dt = 1 / 30;
+  for (let time = 0; time < seconds; time += dt) {
+    onStep?.(time);
+    world.update(dt, time);
+  }
+};
+
+describe('pond world simulation', () => {
+  it.each([
+    [1288, 710],
+    [390, 844],
+    [2560, 1440],
+  ])('keeps every koi finite and on stage at %ix%i', (width, height) => {
+    const stage = createStage(width, height);
+    const world = new PondWorld(stage, createRandom(width), createMotionPreference(false), 0);
+    simulate(world, 60, (time) => {
+      if (Math.floor(time * 30) % 90 === 0) world.dropFood(width * 0.5, height * 0.6);
+      if (Math.floor(time * 30) % 140 === 0) world.startle(width * 0.4, height * 0.5, time);
+    });
+    for (const koi of world.school) {
+      for (const p of koi.body) {
+        expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+        expect(p.x).toBeGreaterThan(-koi.length);
+        expect(p.x).toBeLessThan(width + koi.length);
+        expect(p.y).toBeLessThan(height + koi.length);
+      }
+    }
+  });
+
+  it('lets the school eat the food it is given', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(4),
+      createMotionPreference(false),
+      0,
+    );
+    world.dropFood(500, 450);
+    expect(world.food.count).toBeGreaterThan(0);
+    simulate(world, 40);
+    expect(world.food.count).toBe(0);
+  });
+
+  it('caps the number of floating pellets', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(6),
+      createMotionPreference(false),
+      0,
+    );
+    for (let k = 0; k < 20; k++) world.dropFood(300 + k, 400);
+    expect(world.food.count).toBe(MAX_FOOD_PELLETS);
+  });
+
+  it('holds petals still when reduced motion is requested', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(8),
+      createMotionPreference(true),
+      0,
+    );
+    const before = world.petals.all.map((p) => [p.x, p.y]);
+    simulate(world, 5);
+    expect(world.petals.all.map((p) => [p.x, p.y])).toEqual(before);
+  });
+});
