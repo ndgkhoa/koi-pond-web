@@ -24,14 +24,14 @@ tested Astro site so it can be maintained, measured and deployed like production
 
 ## Non-functional requirements
 
-| ID  | Requirement                                             | How it is checked                      |
-| --- | ------------------------------------------------------- | -------------------------------------- |
-| N1  | 60 fps at 1440×860 on a laptop                          | manual FPS probe; dirty-cell rendering |
-| N2  | No NaN or off-stage koi for any viewport                | unit simulation at three sizes         |
-| N3  | Accessible: labelled canvas, heading, no axe violations | Playwright + axe                       |
-| N4  | Lighthouse accessibility and best practices ≥ 0.95      | Lighthouse CI on PRs                   |
-| N5  | Static output, no server runtime                        | Astro `output: 'static'`               |
-| N6  | Privacy-friendly analytics only                         | Cloudflare Web Analytics (no cookies)  |
+| ID  | Requirement                                             | How it is checked                       |
+| --- | ------------------------------------------------------- | --------------------------------------- |
+| N1  | 60 fps at 1440×860 on a laptop                          | manual FPS probe; dirty-cell rendering  |
+| N2  | No NaN or off-stage koi for any viewport                | unit simulation at three sizes          |
+| N3  | Accessible: labelled canvas, heading, no axe violations | Playwright + axe                        |
+| N4  | Lighthouse accessibility and best practices ≥ 0.95      | Lighthouse CI on PRs and pushes to main |
+| N5  | Static output, no server runtime                        | Astro `output: 'static'`                |
+| N6  | Privacy-friendly analytics only                         | Cloudflare Web Analytics (no cookies)   |
 
 ## Out of scope
 
