@@ -1,14 +1,6 @@
 # koi-pond-web
 
-![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
-![Bun](https://img.shields.io/badge/Bun-Toolchain-000000?logo=bun&logoColor=white)
-![Biome](https://img.shields.io/badge/Biome-Lint_+_Format-60A5FA?logo=biome&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-Coverage-6E9F18?logo=vitest&logoColor=white)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflareworkers&logoColor=white)
-
 [![CI](https://img.shields.io/github/actions/workflow/status/ndgkhoa/koi-pond-web/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/ndgkhoa/koi-pond-web/actions/workflows/ci.yml)
-[![CD](https://img.shields.io/github/actions/workflow/status/ndgkhoa/koi-pond-web/deploy.yml?branch=main&label=CD&logo=githubactions&logoColor=white)](https://github.com/ndgkhoa/koi-pond-web/actions/workflows/deploy.yml)
 [![Release](https://img.shields.io/github/v/release/ndgkhoa/koi-pond-web?sort=semver&label=Release&color=orange)](https://github.com/ndgkhoa/koi-pond-web/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
@@ -97,8 +89,6 @@ tests/
 └── e2e/            smoke, interaction, resize, reduced motion, axe
 ```
 
-Imports use the `~/` alias for `src/` (`import { clamp } from '~/pond/core/math'`). Biome rejects
-relative imports and enforces the layer order `core → render/scenery → effects/koi → app`.
 
 ---
 
