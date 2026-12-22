@@ -1,0 +1,33 @@
+---
+import BaseLayout from '~/layouts/base-layout.astro';
+---
+
+<BaseLayout title="Không tìm thấy · Koi Pond" description="Trang này không có trong hồ.">
+  <main class="not-found">
+    <h1>404</h1>
+    <p>Con cá này đã bơi đi mất.</p>
+    <a href="/">Về hồ cá</a>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    place-content: center;
+    gap: 0.5rem;
+    min-height: 100%;
+    font-family: Menlo, 'SF Mono', Consolas, monospace;
+    text-align: center;
+    color: #d8d2c4;
+  }
+
+  .not-found h1 {
+    margin: 0;
+    font-size: 3rem;
+    color: #f0602e;
+  }
+
+  .not-found a {
+    color: #f2a0b8;
+  }
+</style>

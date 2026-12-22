@@ -1,0 +1,15 @@
+---
+import KoiPondCanvas from '~/components/koi-pond-canvas.astro';
+import BaseLayout from '~/layouts/base-layout.astro';
+
+const title = 'Koi Pond';
+const description =
+  'Hồ cá koi vẽ bằng ký tự ASCII nhìn từ trên xuống: cá koi bơi giữa lá súng, cánh hoa anh đào trôi và ánh trăng phản chiếu.';
+const label = `${description} Click để thả mồi.`;
+---
+
+<BaseLayout title={title} description={description}>
+  <KoiPondCanvas label={label}>
+    <h1 class="visually-hidden">{title}</h1>
+  </KoiPondCanvas>
+</BaseLayout>

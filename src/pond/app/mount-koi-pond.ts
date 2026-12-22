@@ -1,0 +1,20 @@
+import { KoiPondApp } from './koi-pond-app';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+const requireCanvas = (root: ParentNode, layer: string): HTMLCanvasElement => {
+  const canvas = root.querySelector(`canvas[data-layer="${layer}"]`);
+  if (!(canvas instanceof HTMLCanvasElement)) throw new Error(`Missing koi pond ${layer} canvas`);
+  return canvas;
+};
+
+export const mountKoiPond = (root: ParentNode): KoiPondApp | null => {
+  const surface = root.querySelector<HTMLElement>('[data-koi-pond]');
+  if (!surface) return null;
+  const app = new KoiPondApp(
+    { surface, glow: requireCanvas(surface, 'glow'), glyphs: requireCanvas(surface, 'glyphs') },
+    window.matchMedia(REDUCED_MOTION_QUERY).matches,
+  );
+  app.start();
+  return app;
+};

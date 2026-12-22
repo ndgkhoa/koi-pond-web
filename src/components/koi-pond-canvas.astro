@@ -1,0 +1,36 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<main class="pond" data-koi-pond data-state="loading">
+  <slot />
+  <canvas class="pond__layer" data-layer="glow" role="img" aria-label={label}></canvas>
+  <canvas class="pond__layer" data-layer="glyphs" aria-hidden="true"></canvas>
+</main>
+
+<script>
+  import { mountKoiPond } from '~/pond/app/mount-koi-pond';
+
+  mountKoiPond(document);
+</script>
+
+<style>
+  .pond {
+    position: fixed;
+    inset: 0;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .pond__layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
