@@ -50,7 +50,7 @@ test.describe('koi pond', () => {
 
   test('describes the pond for assistive technology', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('img', { name: /Hồ cá koi/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /koi pond/i })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'Koi Pond' })).toBeAttached();
   });
 
