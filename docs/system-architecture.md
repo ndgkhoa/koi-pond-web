@@ -1,0 +1,94 @@
+# System Architecture
+
+## Overview
+
+Astro produces one static HTML page. A single processed `<script>` in
+`koi-pond-canvas.astro` mounts the pond. Everything under `src/pond` is framework-free
+TypeScript: it can be unit tested in Node without a DOM, apart from the canvas layers.
+
+```mermaid
+flowchart LR
+  Page[index.astro] --> Canvas[koi-pond-canvas.astro]
+  Canvas -->|mountKoiPond| App[KoiPondApp]
+  App -->|resize| World[PondWorld]
+  App -->|every frame| Renderer[AsciiRenderer]
+  World --> Layout[PondLayout]
+  World --> School[KoiFish x6]
+  World --> Effects[Ripples / Food / Petals]
+  Layout --> ShoreMap[ShoreMap]
+  Renderer --> Buffer[SceneBuffer]
+  Renderer --> Glow[GlowLayer canvas]
+  Renderer --> Glyphs[GlyphLayer canvas]
+```
+
+## Frame pipeline
+
+```mermaid
+sequenceDiagram
+  participant RAF as requestAnimationFrame
+  participant App as KoiPondApp
+  participant World as PondWorld
+  participant Buf as SceneBuffer (cols x rows)
+  participant R as AsciiRenderer
+  RAF->>App: tick(now)
+  App->>World: update(dt, time)
+  App->>Buf: beginScene() → ctx scaled 1/cell
+  World->>Buf: draw koi, food, ripples, pads, petals in ink channels
+  App->>R: present(waterTime)
+  R->>Buf: classify() pixel → ink + value
+  R->>R: compose each cell: ink glyph / shore glyph / water glyph + glow rgb
+  R->>Glow: putImageData → blur → scale up
+  R->>Glyphs: redraw only cells whose glyph changed
+```
+
+### 1. Ink encoding
+
+Objects are drawn into a tiny offscreen buffer, one pixel per glyph cell (7×12 px). Colour
+channels encode _which ink_, brightness encodes _how much_: R = sumi, G = beni, B = moss,
+RG = cream, GB = gold, RB = glint, RGB = blossom. `nearestInk` classifies each pixel.
+
+### 2. Cell composition
+
+For each cell, `AsciiRenderer` picks, in order:
+
+1. **Ink glyph**: from the ink's ramp and tone, unless the cell is shore (blossom petals are
+   still drawn on the shore) or it is a faint sumi shadow.
+2. **Shore glyph**: precomputed once per resize in `ShoreMap` (canopy, branches, stones, moss, grass).
+3. **Water glyph**: wave, moon streak and depth shade, with precomputed `moonLight`,
+   `waterShade` and `waterLevel` per cell.
+
+Each choice also writes an RGB glow value into an `ImageData` the size of the grid.
+
+### 3. Two stacked canvases
+
+| Layer    | Content                                            | Cost per frame                   |
+| -------- | -------------------------------------------------- | -------------------------------- |
+| `glow`   | grid-sized glow image, blurred 1.6 cells, upscaled | 1 `putImageData` + 2 `drawImage` |
+| `glyphs` | transparent, glyphs blitted from an atlas          | only changed cells               |
+
+`GlyphLayer` keeps the last drawn code per cell and only clears and redraws cells whose code
+changed. Water glyphs are evaluated at a fixed 20 Hz (`waterTime`), so still water stops
+producing redraws between ticks. Cell rectangles use rounded device-pixel edges so fractional
+DPRs leave no seams. Compared with the original redraw of every cell (~14.8k `drawImage` per
+frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
+
+## Simulation
+
+- `PondLayout` is generated from a seeded `Random` and the `Stage` (viewport in cells):
+  shoreline phases, stones, bed hollows, moon, canopy clusters, lily pads.
+- `KoiFish` is a 16-segment spine with bend limits. Each frame `#chooseTarget` picks
+  flee → food → wander; `koi-steering` adds separation (same depth layer only), stone
+  avoidance, and clamps the target inside the shoreline.
+- `shoreline.topEdge/rightEdge` clamp their curve parameter to `[0, 1]`. Without that, a
+  negative base raised to `1.6` returned `NaN` and koi vanished. A unit simulation covers it.
+
+## Resize
+
+`ResizeObserver` only sets a flag. The next frame rebuilds `PondWorld` and resizes the renderer
+once, so a window drag never rebuilds more than once per frame.
+
+## Analytics
+
+`cloudflare-web-analytics.astro` renders the beacon only when
+`PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time (`astro:env` schema), so local and
+preview builds send nothing.
