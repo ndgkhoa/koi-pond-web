@@ -3,8 +3,8 @@ import { clamp, distance, TAU } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
 import type { Stage } from '~/pond/core/stage';
 import { blossomInk, goldInk, mossInk, sumiInk } from '~/pond/render/ink-channels';
-import type { Stone } from './shore-stones';
-import type { Shoreline } from './shoreline';
+import type { Stone } from '~/pond/scenery/shore-stones';
+import type { Shoreline } from '~/pond/scenery/shoreline';
 
 export interface LilyPad {
   readonly x: number;

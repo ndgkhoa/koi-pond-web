@@ -9,8 +9,8 @@ import {
   pickCode,
   ShoreGlow,
   type ShoreGlyph,
-} from './shore-palette';
-import type { Shoreline } from './shoreline';
+} from '~/pond/scenery/shore-palette';
+import type { Shoreline } from '~/pond/scenery/shoreline';
 
 export interface BedHollow {
   readonly x: number;

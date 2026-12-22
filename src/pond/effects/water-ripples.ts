@@ -15,16 +15,19 @@ const ECHO_DELAY_RADIUS = -14;
 
 export class WaterRipples {
   readonly #ripples: Ripple[] = [];
+  readonly #motion: MotionPreference;
 
-  constructor(private readonly motion: MotionPreference) {}
+  constructor(motion: MotionPreference) {
+    this.#motion = motion;
+  }
 
   get active(): readonly Ripple[] {
     return this.#ripples;
   }
 
   add(x: number, y: number, strength = 1): void {
-    this.#ripples.push({ x, y, radius: 3, life: strength * this.motion.scale });
-    if (!this.motion.reduced) {
+    this.#ripples.push({ x, y, radius: 3, life: strength * this.#motion.scale });
+    if (!this.#motion.reduced) {
       this.#ripples.push({ x, y, radius: ECHO_DELAY_RADIUS, life: strength * 0.7 });
     }
   }

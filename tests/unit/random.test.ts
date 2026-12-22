@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRandom } from '~/pond/core/random';
 
-describe('createRandom', () => {
+describe('random', () => {
   it('repeats the same sequence for the same seed', () => {
     const a = createRandom(42);
     const b = createRandom(42);

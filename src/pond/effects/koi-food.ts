@@ -1,7 +1,7 @@
 import { distance, TAU } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
+import type { WaterRipples } from '~/pond/effects/water-ripples';
 import { goldInk } from '~/pond/render/ink-channels';
-import type { WaterRipples } from './water-ripples';
 
 export interface FoodPellet {
   x: number;
@@ -20,21 +20,23 @@ const DEFAULT_SCENT_RANGE = 700;
 
 export class KoiFood {
   readonly #pellets: FoodPellet[] = [];
+  readonly #ripples: WaterRipples;
+  readonly #random: Random;
 
-  constructor(
-    private readonly ripples: WaterRipples,
-    private readonly random: Random,
-  ) {}
+  constructor(ripples: WaterRipples, random: Random) {
+    this.#ripples = ripples;
+    this.#random = random;
+  }
 
   get count(): number {
     return this.#pellets.length;
   }
 
   drop(x: number, y: number): void {
-    this.ripples.add(x, y);
+    this.#ripples.add(x, y);
     for (let k = 0; k < PELLETS_PER_DROP && this.#pellets.length < MAX_FOOD_PELLETS; k++) {
-      const a = this.random.range(0, TAU);
-      const d = this.random.range(0, SCATTER_RADIUS);
+      const a = this.#random.range(0, TAU);
+      const d = this.#random.range(0, SCATTER_RADIUS);
       this.#pellets.push({
         x: x + Math.cos(a) * d,
         y: y + Math.sin(a) * d,
@@ -61,7 +63,7 @@ export class KoiFood {
     const index = this.#pellets.indexOf(pellet);
     if (index < 0) return;
     this.#pellets.splice(index, 1);
-    this.ripples.add(pellet.x, pellet.y, 0.5);
+    this.#ripples.add(pellet.x, pellet.y, 0.5);
   }
 
   clear(): void {

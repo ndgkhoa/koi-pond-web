@@ -1,4 +1,4 @@
-import { KoiPondApp } from './koi-pond-app';
+import { KoiPondApp } from '~/pond/app/koi-pond-app';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 

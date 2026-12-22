@@ -8,6 +8,7 @@
     "exactOptionalPropertyTypes": true,
     "paths": {
       "~/*": ["./src/*"]
-    }
+    },
+    "erasableSyntaxOnly": true
   }
 }

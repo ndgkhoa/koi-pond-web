@@ -1,5 +1,5 @@
 import { CELL_HEIGHT, CELL_WIDTH, type Stage } from '~/pond/core/stage';
-import { NO_INK, nearestInk } from './ink-styles';
+import { NO_INK, nearestInk } from '~/pond/render/ink-styles';
 
 const INK_FLOOR = 14;
 const VALUE_GAIN = 1.1;

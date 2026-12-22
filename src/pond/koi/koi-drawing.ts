@@ -1,9 +1,9 @@
 import { traceSmoothClosed, traceSmoothOpen, withBlur } from '~/pond/core/canvas-paths';
 import { type Point, TAU } from '~/pond/core/math';
+import type { KoiFish } from '~/pond/koi/koi-fish';
+import { spineOffset, traceKoiTail } from '~/pond/koi/koi-outline';
+import type { BandMark, DotMark, KoiBase, KoiInk } from '~/pond/koi/koi-varieties';
 import { beniInk, creamInk, eraseInk, goldInk, sumiInk } from '~/pond/render/ink-channels';
-import type { KoiFish } from './koi-fish';
-import { spineOffset, traceKoiTail } from './koi-outline';
-import type { BandMark, DotMark, KoiBase, KoiInk } from './koi-varieties';
 
 const SKIN_INK: Record<KoiInk, string> = {
   cream: creamInk(0.82),

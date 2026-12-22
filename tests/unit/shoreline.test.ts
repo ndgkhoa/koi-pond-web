@@ -3,7 +3,7 @@ import { createRandom } from '~/pond/core/random';
 import { createStage } from '~/pond/core/stage';
 import { createShoreline } from '~/pond/scenery/shoreline';
 
-describe('createShoreline', () => {
+describe('shoreline', () => {
   const stage = createStage(1288, 710);
   const shoreline = createShoreline(stage, createRandom(3));
 

@@ -5,7 +5,7 @@ import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { createPondLayout, openWaterPoint } from '~/pond/scenery/pond-layout';
 import { buildShoreMap } from '~/pond/scenery/shore-map';
 
-describe('buildShoreMap', () => {
+describe('shore map', () => {
   const stage = createStage(1288, 710);
   const layout = createPondLayout(stage, createRandom(11));
   const map = buildShoreMap(layout);

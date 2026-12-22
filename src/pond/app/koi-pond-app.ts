@@ -1,8 +1,8 @@
+import { PondWorld } from '~/pond/app/pond-world';
 import { createMotionPreference, type MotionPreference } from '~/pond/core/motion';
 import { createRandom } from '~/pond/core/random';
 import { createStage } from '~/pond/core/stage';
 import { AsciiRenderer, type RenderLayers } from '~/pond/render/ascii-renderer';
-import { PondWorld } from './pond-world';
 
 const MAX_FRAME_SECONDS = 0.05;
 const WATER_TICKS_PER_SECOND = 20;

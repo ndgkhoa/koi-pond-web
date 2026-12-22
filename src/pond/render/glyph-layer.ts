@@ -1,6 +1,6 @@
 import { CELL_HEIGHT, CELL_WIDTH, type Stage } from '~/pond/core/stage';
-import { createGlyphAtlas, type GlyphAtlas } from './glyph-atlas';
-import { EMPTY_GLYPH, GLYPH_CHARSET } from './glyph-palette';
+import { createGlyphAtlas, type GlyphAtlas } from '~/pond/render/glyph-atlas';
+import { EMPTY_GLYPH, GLYPH_CHARSET } from '~/pond/render/glyph-palette';
 
 const NEVER_DRAWN = 0xfffe;
 
@@ -12,15 +12,18 @@ export class GlyphLayer {
   #edgesY = new Int32Array(0);
   #cols = 0;
 
-  constructor(readonly canvas: HTMLCanvasElement) {
+  readonly #canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.#canvas = canvas;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D is not available for the glyph layer');
     this.#ctx = ctx;
   }
 
   resize(stage: Stage, dpr: number): void {
-    this.canvas.width = Math.round(stage.width * dpr);
-    this.canvas.height = Math.round(stage.height * dpr);
+    this.#canvas.width = Math.round(stage.width * dpr);
+    this.#canvas.height = Math.round(stage.height * dpr);
     this.#atlas = createGlyphAtlas(dpr);
     this.#cols = stage.cols;
     this.#drawn = new Uint16Array(stage.cols * stage.rows).fill(NEVER_DRAWN);

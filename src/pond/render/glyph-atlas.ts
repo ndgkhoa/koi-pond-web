@@ -1,5 +1,5 @@
 import { CELL_HEIGHT, CELL_WIDTH, GLYPH_FONT_SIZE } from '~/pond/core/stage';
-import { GLYPH_CHARSET, paletteSnapshot } from './glyph-palette';
+import { GLYPH_CHARSET, paletteSnapshot } from '~/pond/render/glyph-palette';
 
 const GLYPH_FONT_STACK = 'Menlo, "SF Mono", Consolas, "DejaVu Sans Mono", monospace';
 

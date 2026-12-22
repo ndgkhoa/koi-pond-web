@@ -1,13 +1,13 @@
 import { cellHash, clamp } from '~/pond/core/math';
 import type { Stage } from '~/pond/core/stage';
+import { GlowLayer } from '~/pond/render/glow-layer';
+import { GlyphLayer } from '~/pond/render/glyph-layer';
+import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
+import { BLOSSOM_INK_INDEX, INK_STYLES, type InkStyle, NO_INK } from '~/pond/render/ink-styles';
+import { SceneBuffer } from '~/pond/render/scene-buffer';
 import { waterCode, waterWave, writeWaterGlow } from '~/pond/scenery/moonlit-water';
 import type { ShoreMap } from '~/pond/scenery/shore-map';
 import { SHORE_GLOW_TONES } from '~/pond/scenery/shore-palette';
-import { GlowLayer } from './glow-layer';
-import { GlyphLayer } from './glyph-layer';
-import { EMPTY_GLYPH } from './glyph-palette';
-import { BLOSSOM_INK_INDEX, INK_STYLES, type InkStyle, NO_INK } from './ink-styles';
-import { SceneBuffer } from './scene-buffer';
 
 export interface RenderLayers {
   readonly glow: HTMLCanvasElement;

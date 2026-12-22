@@ -1,12 +1,12 @@
 import { distance, type Point, TAU } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
 import type { Stage } from '~/pond/core/stage';
-import { type BedHollow, createBedHollows } from './land-and-depth';
-import { createLilyPads, type LilyPad } from './lily-pads';
-import { createMoonReflection, type MoonReflection } from './moonlit-water';
-import { createSakuraCanopy, type SakuraCanopy } from './sakura-canopy';
-import { createShoreStones, type Stone } from './shore-stones';
-import { createShoreline, type Shoreline } from './shoreline';
+import { type BedHollow, createBedHollows } from '~/pond/scenery/land-and-depth';
+import { createLilyPads, type LilyPad } from '~/pond/scenery/lily-pads';
+import { createMoonReflection, type MoonReflection } from '~/pond/scenery/moonlit-water';
+import { createSakuraCanopy, type SakuraCanopy } from '~/pond/scenery/sakura-canopy';
+import { createShoreStones, type Stone } from '~/pond/scenery/shore-stones';
+import { createShoreline, type Shoreline } from '~/pond/scenery/shoreline';
 
 export interface PondLayout {
   readonly stage: Stage;

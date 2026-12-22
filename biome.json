@@ -76,8 +76,8 @@
           "options": {
             "patterns": [
               {
-                "group": ["../*", "../**"],
-                "message": "Import through the ~/ alias instead of a parent-relative path."
+                "group": ["./*", "./**", "../*", "../**"],
+                "message": "Import through the ~/ alias instead of a relative path."
               }
             ]
           }
@@ -136,8 +136,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*", "../**"],
-                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
                     "group": [
@@ -170,8 +170,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*", "../**"],
-                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
                     "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
@@ -198,8 +198,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*", "../**"],
-                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
                     "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
@@ -226,8 +226,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*", "../**"],
-                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
                     "group": ["~/pond/koi/*", "~/pond/app/*"],
@@ -254,8 +254,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*", "../**"],
-                    "message": "Import through the ~/ alias instead of a parent-relative path."
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
                     "group": ["~/pond/app/*"],

@@ -8,7 +8,7 @@ import {
   pickCode,
   ShoreGlow,
   type ShoreGlyph,
-} from './shore-palette';
+} from '~/pond/scenery/shore-palette';
 
 interface Branch {
   readonly angle: number;

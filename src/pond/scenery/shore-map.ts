@@ -1,11 +1,11 @@
 import { cellCenterX, cellCenterY } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
-import { hollowShadow, landGlyph, waterDepth } from './land-and-depth';
-import { moonLight } from './moonlit-water';
-import type { PondLayout } from './pond-layout';
-import { canopyGlyph } from './sakura-canopy';
-import type { ShoreGlyph } from './shore-palette';
-import { stoneBedShadow, stoneGlyph } from './shore-stones';
+import { hollowShadow, landGlyph, waterDepth } from '~/pond/scenery/land-and-depth';
+import { moonLight } from '~/pond/scenery/moonlit-water';
+import type { PondLayout } from '~/pond/scenery/pond-layout';
+import { canopyGlyph } from '~/pond/scenery/sakura-canopy';
+import type { ShoreGlyph } from '~/pond/scenery/shore-palette';
+import { stoneBedShadow, stoneGlyph } from '~/pond/scenery/shore-stones';
 
 export interface ShoreMap {
   readonly codes: Uint16Array;

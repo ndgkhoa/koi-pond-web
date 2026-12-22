@@ -18,7 +18,10 @@ export class GlowLayer {
   #image: ImageData | null = null;
   #stage: Stage | null = null;
 
-  constructor(readonly canvas: HTMLCanvasElement) {
+  readonly #canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.#canvas = canvas;
     this.#ctx = context2d(canvas);
   }
 
@@ -28,8 +31,8 @@ export class GlowLayer {
 
   resize(stage: Stage, dpr: number): void {
     this.#stage = stage;
-    this.canvas.width = Math.round(stage.width * dpr);
-    this.canvas.height = Math.round(stage.height * dpr);
+    this.#canvas.width = Math.round(stage.width * dpr);
+    this.#canvas.height = Math.round(stage.height * dpr);
     this.#ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const layer of [this.#sharp, this.#soft]) {
       layer.width = stage.cols;

@@ -19,13 +19,10 @@ export class PondWorld {
   readonly petals: SakuraPetals;
   readonly school: readonly KoiFish[];
   readonly #swim: SwimContext;
+  readonly #motion: MotionPreference;
 
-  constructor(
-    stage: Stage,
-    random: Random,
-    private readonly motion: MotionPreference,
-    startTime: number,
-  ) {
+  constructor(stage: Stage, random: Random, motion: MotionPreference, startTime: number) {
+    this.#motion = motion;
     this.layout = createPondLayout(stage, random);
     this.shore = buildShoreMap(this.layout);
     this.ripples = new WaterRipples(motion);
@@ -41,7 +38,7 @@ export class PondWorld {
     for (const koi of this.school) koi.update(dt, time, this.#swim);
     this.ripples.update(dt);
     this.food.update(dt);
-    if (!this.motion.reduced) this.petals.update(dt, time, this.ripples.active);
+    if (!this.#motion.reduced) this.petals.update(dt, time, this.ripples.active);
   }
 
   draw(ctx: CanvasRenderingContext2D, time: number): void {
@@ -49,7 +46,7 @@ export class PondWorld {
     for (const koi of this.school) drawKoi(ctx, koi);
     this.food.draw(ctx);
     this.ripples.draw(ctx);
-    drawLilyPads(ctx, this.layout.lilyPads, time, this.motion.scale);
+    drawLilyPads(ctx, this.layout.lilyPads, time, this.#motion.scale);
     this.petals.draw(ctx);
   }
 

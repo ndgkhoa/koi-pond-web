@@ -1,4 +1,4 @@
-import { type GlyphCode, glyphCodes, hexToRgb, type RgbColor } from './glyph-palette';
+import { type GlyphCode, glyphCodes, hexToRgb, type RgbColor } from '~/pond/render/glyph-palette';
 
 interface InkDefinition {
   readonly key: RgbColor;

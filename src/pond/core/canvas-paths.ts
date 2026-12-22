@@ -1,4 +1,4 @@
-import type { Point } from './math';
+import type { Point } from '~/pond/core/math';
 
 const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 

@@ -8,8 +8,8 @@ import {
   type ShoreGlyph,
   STONE_CODES,
   STONE_RIM_CODE,
-} from './shore-palette';
-import type { Shoreline } from './shoreline';
+} from '~/pond/scenery/shore-palette';
+import type { Shoreline } from '~/pond/scenery/shoreline';
 
 export interface Stone {
   readonly x: number;
