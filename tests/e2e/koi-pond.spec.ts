@@ -76,6 +76,16 @@ test.describe('koi pond', () => {
     await expect.poll(cssWidth).toBeCloseTo(700, 0);
   });
 
+  test('toggles the music from the stone basin', async ({ page }) => {
+    await page.goto('/');
+    const music = page.getByRole('button', { name: 'Music' });
+    await expect(music).toHaveAttribute('aria-pressed', 'false');
+    await music.click();
+    await expect(music).toHaveAttribute('aria-pressed', 'true');
+    await music.press('Enter');
+    await expect(music).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('has no detectable accessibility violations', async ({ page }) => {
     await page.goto('/');
     const results = await new AxeBuilder({ page }).analyze();

@@ -23,17 +23,20 @@ interface PadCluster {
   readonly base: number;
 }
 
+const BASIN_CLEARANCE = 14;
 const NOTCH_HALF_ANGLE = 0.42;
 
 const fitsCluster = (
   pads: readonly LilyPad[],
   shoreline: Shoreline,
   stones: readonly Stone[],
+  basin: Stone,
   candidate: { x: number; y: number; r: number },
 ): boolean => {
   const { x, y, r } = candidate;
   if (pads.some((p) => distance(p.x, p.y, x, y) < (p.r + r) * 1.02)) return false;
   if (shoreline.gap(x, y) < r + 12) return false;
+  if (distance(basin.x, basin.y, x, y) < basin.r + r + BASIN_CLEARANCE) return false;
   return !stones.some((s) => distance(s.x, s.y, x, y) < s.r + r * 0.6);
 };
 
@@ -41,6 +44,7 @@ export const createLilyPads = (
   stage: Stage,
   shoreline: Shoreline,
   stones: readonly Stone[],
+  basin: Stone,
   random: Random,
 ): LilyPad[] => {
   const { width: w, height: h } = stage;
@@ -62,7 +66,7 @@ export const createLilyPads = (
         y: cluster.cy + Math.sin(a) * d * 0.8,
         r,
       };
-      if (!fitsCluster(pads, shoreline, stones, candidate)) continue;
+      if (!fitsCluster(pads, shoreline, stones, basin, candidate)) continue;
       pads.push({
         ...candidate,
         notch: random.range(0, TAU),

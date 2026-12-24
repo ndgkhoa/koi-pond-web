@@ -8,11 +8,22 @@ const requireCanvas = (root: ParentNode, layer: string): HTMLCanvasElement => {
   return canvas;
 };
 
+const requireMusicButton = (root: ParentNode): HTMLButtonElement => {
+  const button = root.querySelector('button[data-music]');
+  if (!(button instanceof HTMLButtonElement)) throw new Error('Missing koi pond music button');
+  return button;
+};
+
 export const mountKoiPond = (root: ParentNode): KoiPondApp | null => {
   const surface = root.querySelector<HTMLElement>('[data-koi-pond]');
   if (!surface) return null;
   const app = new KoiPondApp(
-    { surface, glow: requireCanvas(surface, 'glow'), glyphs: requireCanvas(surface, 'glyphs') },
+    {
+      surface,
+      glow: requireCanvas(surface, 'glow'),
+      glyphs: requireCanvas(surface, 'glyphs'),
+      music: requireMusicButton(surface),
+    },
     window.matchMedia(REDUCED_MOTION_QUERY).matches,
   );
   app.start();

@@ -128,7 +128,7 @@
       }
     },
     {
-      "includes": ["src/pond/core/**"],
+      "includes": ["src/pond/music/**"],
       "linter": {
         "rules": {
           "style": {
@@ -147,6 +147,41 @@
                       "~/pond/effects/*",
                       "~/pond/koi/*",
                       "~/pond/app/*"
+                    ],
+                    "message": "music/ is standalone: it may only depend on core."
+                  },
+                  {
+                    "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
+                    "message": "src/pond is framework-free: it must not depend on Astro."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pond/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["./*", "./**", "../*", "../**"],
+                    "message": "Import through the ~/ alias instead of a relative path."
+                  },
+                  {
+                    "group": [
+                      "~/pond/render/*",
+                      "~/pond/scenery/*",
+                      "~/pond/effects/*",
+                      "~/pond/koi/*",
+                      "~/pond/app/*",
+                      "~/pond/music/*"
                     ],
                     "message": "core/ is the bottom layer: math, random, stage and canvas helpers only."
                   },
@@ -175,8 +210,8 @@
                     "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
-                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
-                    "message": "render/ must not depend on effects, koi or app."
+                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*", "~/pond/music/*"],
+                    "message": "render/ must not depend on effects, koi, app or music."
                   },
                   {
                     "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
@@ -203,8 +238,8 @@
                     "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
-                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*"],
-                    "message": "scenery/ must not depend on effects, koi or app."
+                    "group": ["~/pond/effects/*", "~/pond/koi/*", "~/pond/app/*", "~/pond/music/*"],
+                    "message": "scenery/ must not depend on effects, koi, app or music."
                   },
                   {
                     "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
@@ -231,8 +266,8 @@
                     "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
-                    "group": ["~/pond/koi/*", "~/pond/app/*"],
-                    "message": "effects/ must not depend on koi or app."
+                    "group": ["~/pond/koi/*", "~/pond/app/*", "~/pond/music/*"],
+                    "message": "effects/ must not depend on koi, app or music."
                   },
                   {
                     "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],
@@ -259,8 +294,8 @@
                     "message": "Import through the ~/ alias instead of a relative path."
                   },
                   {
-                    "group": ["~/pond/app/*"],
-                    "message": "koi/ must not depend on app."
+                    "group": ["~/pond/app/*", "~/pond/music/*"],
+                    "message": "koi/ must not depend on app or music."
                   },
                   {
                     "group": ["astro", "astro:*", "~/components/*", "~/layouts/*", "~/pages/*"],

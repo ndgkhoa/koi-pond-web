@@ -94,6 +94,13 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
   simulation. Petals that drift into the bank or a stone rest there, shrink away and are
   released again, so the number of petals never grows. One clock picks a resting petal every
   6–8 seconds, which keeps the fall even instead of letting many leave at once.
+- The stone basin is one of the shore stones, so koi, pads and petals already avoid it. Its rim
+  and bamboo spout are baked into the shore map; `paintBasinSurface` repaints only its water
+  after composition. A transparent `<button>` sits on top for pointer, keyboard and screen readers.
+- `MusicPlayer` creates the `AudioContext` on the first press, because browsers block sound before
+  a user gesture. It schedules notes about 150 ms ahead on the audio clock, since timers alone
+  drift audibly, and suspends the context when paused or when the tab is hidden. Each lead note
+  drops one ring in the basin when it is heard, not when it is scheduled.
 - `Fireflies` hover over the bank, not the water, where a gold dot would read as food. The
   renderer paints them after composing the cells (`paintLightSpots`) because ink other than
   blossom is hidden on shore cells.

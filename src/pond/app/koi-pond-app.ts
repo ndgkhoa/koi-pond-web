@@ -1,3 +1,4 @@
+import { MusicButton } from '~/pond/app/music-button';
 import { PondWorld } from '~/pond/app/pond-world';
 import { createMotionPreference, type MotionPreference } from '~/pond/core/motion';
 import { createRandom } from '~/pond/core/random';
@@ -10,6 +11,7 @@ const STARTLE_SPEED = 1100;
 
 export interface KoiPondElements extends RenderLayers {
   readonly surface: HTMLElement;
+  readonly music: HTMLButtonElement;
 }
 
 interface SceneSize {
@@ -26,6 +28,7 @@ export class KoiPondApp {
   readonly #observer: ResizeObserver;
   readonly #pointer = { x: 0, y: 0, t: 0 };
   readonly #abort = new AbortController();
+  readonly #music: MusicButton;
   #world: PondWorld | null = null;
   #built: SceneSize | null = null;
   #observed: { width: number; height: number } = { width: 0, height: 0 };
@@ -36,6 +39,7 @@ export class KoiPondApp {
     this.#elements = elements;
     this.#renderer = new AsciiRenderer(elements);
     this.#motion = createMotionPreference(reducedMotion);
+    this.#music = new MusicButton(elements.music, this.#abort.signal);
     this.#observer = new ResizeObserver((entries) => {
       const rect = entries.at(-1)?.contentRect;
       if (rect) this.#observed = { width: Math.round(rect.width), height: Math.round(rect.height) };
@@ -71,6 +75,7 @@ export class KoiPondApp {
     const stage = createStage(size.width, size.height);
     const world = new PondWorld(stage, this.#random, this.#motion, time);
     this.#renderer.resize(stage, size.dpr, world.shore);
+    this.#music.placeOver(world.layout.basin);
     this.#world = world;
     this.#built = size;
     this.#elements.surface.setAttribute('data-state', 'running');
@@ -83,11 +88,12 @@ export class KoiPondApp {
     this.#last = now;
     const size = this.#currentSize();
     const world = this.#world && !this.#isStale(size) ? this.#world : this.#rebuild(size, time);
+    this.#music.animate(world.basinRipples);
     world.update(dt, time);
     world.draw(this.#renderer.beginScene(), time);
     const waterTime =
       (Math.floor(time * WATER_TICKS_PER_SECOND) / WATER_TICKS_PER_SECOND) * this.#motion.scale;
-    this.#renderer.present(waterTime, world.fireflies.lights);
+    this.#renderer.present(waterTime, world.fireflies.lights, world.basinRipples);
     this.#frame = requestAnimationFrame(this.#tick);
   };
 
