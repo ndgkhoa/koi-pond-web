@@ -4,6 +4,7 @@ import { createPetalFall, fallingPose, type PetalFall } from '~/pond/effects/pet
 import type { WaterRipples } from '~/pond/effects/water-ripples';
 import { blossomInk } from '~/pond/render/ink-channels';
 import { openWaterPoint, type PondLayout } from '~/pond/scenery/pond-layout';
+import { stoneGap } from '~/pond/scenery/shore-stones';
 
 export interface Petal {
   x: number;
@@ -16,6 +17,7 @@ export interface Petal {
   drift: number;
   dockedUntil: number;
   height: number;
+  fade: number;
   fall: PetalFall | null;
 }
 
@@ -23,6 +25,7 @@ const DOCK_GAP = 4;
 const RIPPLE_BAND = 16;
 const RIPPLE_PUSH = 140;
 const PAD_LINGER_REACH = 14;
+const DOCK_FADE_SECONDS = 2.5;
 const TOUCHDOWN_RIPPLE = 0.45;
 const AIRBORNE_GROWTH = 0.6;
 const AIRBORNE_SPIN = 1.4;
@@ -47,14 +50,15 @@ export class SakuraPetals {
   update(dt: number, time: number): void {
     const windX = 7 * Math.cos(time * 0.035);
     const windY = 3 * Math.sin(time * 0.047) + 1.5;
-    const { stage, shoreline } = this.#layout;
+    const { stage, shoreline, stones } = this.#layout;
     for (const petal of this.#petals) {
       if (petal.fall) {
         this.#descend(petal, petal.fall, dt);
         continue;
       }
       if (petal.dockedUntil) {
-        if (time > petal.dockedUntil) this.#releaseFromCanopy(petal);
+        petal.fade = clamp((petal.dockedUntil - time) / DOCK_FADE_SECONDS, 0, 1);
+        if (petal.fade === 0) this.#releaseFromCanopy(petal);
         continue;
       }
       this.#pushByRipples(petal, dt);
@@ -66,7 +70,8 @@ export class SakuraPetals {
       petal.x += petal.vx * dt;
       petal.y += petal.vy * dt;
       petal.angle += petal.spin * dt;
-      if (shoreline.gap(petal.x, petal.y) < DOCK_GAP) {
+      const bankGap = shoreline.gap(petal.x, petal.y);
+      if (Math.min(bankGap, stoneGap(stones, petal.x, petal.y)) < DOCK_GAP) {
         petal.dockedUntil = time + this.#random.range(25, 60);
       } else if (petal.x < -20 || petal.y > stage.height + 20) {
         this.#releaseFromCanopy(petal);
@@ -78,7 +83,7 @@ export class SakuraPetals {
     ctx.fillStyle = blossomInk(0.95);
     for (const petal of this.#petals) {
       ctx.beginPath();
-      const r = petal.r * (1 + petal.height * AIRBORNE_GROWTH);
+      const r = petal.r * petal.fade * (1 + petal.height * AIRBORNE_GROWTH);
       ctx.ellipse(petal.x, petal.y, r, r * 0.62, petal.angle, 0, TAU);
       ctx.fill();
     }
@@ -124,6 +129,7 @@ export class SakuraPetals {
       drift: r.range(0, 10),
       dockedUntil,
       height: 0,
+      fade: 1,
       fall: null,
     };
   }

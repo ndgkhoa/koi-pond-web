@@ -91,7 +91,8 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
   glyphs and often out of reach of the koi.
 - Petals leave the canopy on a `PetalFall`: a swaying path to a landing point on open water,
   drawn larger while high. Touchdown adds a small ripple and hands the petal to the drift
-  simulation. Docked petals are released again after a while, so about ten land per minute.
+  simulation. Petals that drift into the bank or a stone rest there, shrink away and are
+  released again, so the number of petals never grows and about ten land per minute.
 - `Fireflies` hover over the bank, not the water, where a gold dot would read as food. The
   renderer paints them after composing the cells (`paintLightSpots`) because ink other than
   blossom is hidden on shore cells.

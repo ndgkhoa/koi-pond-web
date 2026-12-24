@@ -4,6 +4,7 @@ import { createRandom } from '~/pond/core/random';
 import { createStage } from '~/pond/core/stage';
 import { createPetalFall, fallingPose } from '~/pond/effects/petal-fall';
 import { createPondLayout } from '~/pond/scenery/pond-layout';
+import { stoneGap } from '~/pond/scenery/shore-stones';
 
 describe('petal fall', () => {
   it.each([
@@ -18,8 +19,9 @@ describe('petal fall', () => {
       if (!fall) continue;
       landings++;
       expect(layout.shoreline.gap(fall.to.x, fall.to.y)).toBeGreaterThan(0);
-      for (const solid of [...layout.stones, ...layout.lilyPads]) {
-        expect(distance(solid.x, solid.y, fall.to.x, fall.to.y)).toBeGreaterThanOrEqual(solid.r);
+      expect(stoneGap(layout.stones, fall.to.x, fall.to.y)).toBeGreaterThan(0);
+      for (const pad of layout.lilyPads) {
+        expect(distance(pad.x, pad.y, fall.to.x, fall.to.y)).toBeGreaterThanOrEqual(pad.r);
       }
     }
     expect(landings).toBeGreaterThan(150);

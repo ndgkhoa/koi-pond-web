@@ -1,6 +1,7 @@
 import { distance, type Point } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
 import type { PondLayout } from '~/pond/scenery/pond-layout';
+import { stoneGap } from '~/pond/scenery/shore-stones';
 
 export interface PetalFall {
   readonly from: Point;
@@ -22,7 +23,7 @@ const SWAY_TURNS = 1.5;
 const landsOnWater = (layout: PondLayout, x: number, y: number): boolean => {
   const { stage, shoreline, stones, lilyPads } = layout;
   if (x < 0 || y > stage.height || shoreline.gap(x, y) < LANDING_GAP) return false;
-  if (stones.some((s) => distance(s.x, s.y, x, y) < s.r + STONE_CLEARANCE)) return false;
+  if (stoneGap(stones, x, y) < STONE_CLEARANCE) return false;
   return !lilyPads.some((pad) => distance(pad.x, pad.y, x, y) < pad.r);
 };
 

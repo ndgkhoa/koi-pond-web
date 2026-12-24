@@ -5,6 +5,7 @@ import { createRandom } from '~/pond/core/random';
 import { CELL_HEIGHT, CELL_WIDTH, createStage } from '~/pond/core/stage';
 import { MAX_FOOD_PELLETS } from '~/pond/effects/koi-food';
 import { isOpenWater } from '~/pond/scenery/shore-map';
+import { stoneGap } from '~/pond/scenery/shore-stones';
 
 const simulate = (world: PondWorld, seconds: number, onStep?: (time: number) => void) => {
   const dt = 1 / 30;
@@ -108,6 +109,48 @@ describe('pond world simulation', () => {
     });
     expect(airborne).toBeGreaterThan(0);
     expect(touchdowns).toBeGreaterThan(0);
+  });
+
+  it('rests drifting petals against stones instead of sliding over them', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(8),
+      createMotionPreference(false),
+      0,
+    );
+    const { stones } = world.layout;
+    let rested = 0;
+    simulate(world, 600, () => {
+      const afloat = world.petals.all.filter((petal) => !petal.fall);
+      const docked = afloat.filter((petal) => petal.dockedUntil);
+      const drifting = afloat.filter((petal) => !petal.dockedUntil);
+      rested += docked.filter((petal) => stoneGap(stones, petal.x, petal.y) < 5).length;
+      expect(drifting.every((petal) => stoneGap(stones, petal.x, petal.y) > 0)).toBe(true);
+    });
+    expect(rested).toBeGreaterThan(0);
+  });
+
+  it('fades a docked petal out before the canopy releases it again', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(8),
+      createMotionPreference(false),
+      0,
+    );
+    const fades = new Map<object, number>();
+    let released = 0;
+    simulate(world, 90, () => {
+      for (const petal of world.petals.all) {
+        const previous = fades.get(petal);
+        if (petal.dockedUntil) fades.set(petal, petal.fade);
+        else if (petal.fall && previous !== undefined) {
+          expect(previous).toBeLessThan(0.05);
+          fades.delete(petal);
+          released++;
+        }
+      }
+    });
+    expect(released).toBeGreaterThan(0);
   });
 
   it('holds petals still when reduced motion is requested', () => {
