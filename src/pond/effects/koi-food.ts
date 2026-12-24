@@ -10,6 +10,8 @@ export interface FoodPellet {
   vy: number;
 }
 
+type WaterTest = (x: number, y: number) => boolean;
+
 export const MAX_FOOD_PELLETS = 40;
 const PELLETS_PER_DROP = 6;
 const SCATTER_RADIUS = 22;
@@ -22,10 +24,12 @@ export class KoiFood {
   readonly #pellets: FoodPellet[] = [];
   readonly #ripples: WaterRipples;
   readonly #random: Random;
+  readonly #isWater: WaterTest;
 
-  constructor(ripples: WaterRipples, random: Random) {
+  constructor(ripples: WaterRipples, random: Random, isWater: WaterTest) {
     this.#ripples = ripples;
     this.#random = random;
+    this.#isWater = isWater;
   }
 
   get count(): number {
@@ -33,13 +37,17 @@ export class KoiFood {
   }
 
   drop(x: number, y: number): void {
+    if (!this.#isWater(x, y)) return;
     this.#ripples.add(x, y);
     for (let k = 0; k < PELLETS_PER_DROP && this.#pellets.length < MAX_FOOD_PELLETS; k++) {
       const a = this.#random.range(0, TAU);
       const d = this.#random.range(0, SCATTER_RADIUS);
+      const px = x + Math.cos(a) * d;
+      const py = y + Math.sin(a) * d;
+      if (!this.#isWater(px, py)) continue;
       this.#pellets.push({
-        x: x + Math.cos(a) * d,
-        y: y + Math.sin(a) * d,
+        x: px,
+        y: py,
         vx: Math.cos(a) * SCATTER_SPEED,
         vy: Math.sin(a) * SCATTER_SPEED,
       });

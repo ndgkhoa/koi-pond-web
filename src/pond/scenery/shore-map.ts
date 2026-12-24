@@ -1,4 +1,4 @@
-import { cellCenterX, cellCenterY } from '~/pond/core/stage';
+import { CELL_HEIGHT, CELL_WIDTH, cellCenterX, cellCenterY, type Stage } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { hollowShadow, landGlyph, waterCalm, waterDepth } from '~/pond/scenery/land-and-depth';
 import { moonLight } from '~/pond/scenery/moonlit-water';
@@ -63,4 +63,11 @@ export const buildShoreMap = (layout: PondLayout): ShoreMap => {
     }
   }
   return map;
+};
+
+export const isOpenWater = (shore: ShoreMap, stage: Stage, px: number, py: number): boolean => {
+  const col = Math.floor(px / CELL_WIDTH);
+  const row = Math.floor(py / CELL_HEIGHT);
+  if (col < 0 || row < 0 || col >= stage.cols || row >= stage.rows) return false;
+  return shore.codes[row * stage.cols + col] === EMPTY_GLYPH;
 };

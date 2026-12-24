@@ -9,7 +9,7 @@ import { KoiFish, type SwimContext } from '~/pond/koi/koi-fish';
 import { KOI_LINEUP } from '~/pond/koi/koi-varieties';
 import { drawLilyPads } from '~/pond/scenery/lily-pads';
 import { createPondLayout, type PondLayout } from '~/pond/scenery/pond-layout';
-import { buildShoreMap, type ShoreMap } from '~/pond/scenery/shore-map';
+import { buildShoreMap, isOpenWater, type ShoreMap } from '~/pond/scenery/shore-map';
 
 export class PondWorld {
   readonly layout: PondLayout;
@@ -26,7 +26,7 @@ export class PondWorld {
     this.layout = createPondLayout(stage, random);
     this.shore = buildShoreMap(this.layout);
     this.ripples = new WaterRipples(motion);
-    this.food = new KoiFood(this.ripples, random);
+    this.food = new KoiFood(this.ripples, random, (x, y) => isOpenWater(this.shore, stage, x, y));
     this.petals = new SakuraPetals(this.layout, random, startTime);
     this.school = KOI_LINEUP.map((variety) => new KoiFish(variety, this.layout, random)).sort(
       (a, b) => b.depth - a.depth,

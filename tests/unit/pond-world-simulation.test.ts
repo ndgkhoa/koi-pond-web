@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { PondWorld } from '~/pond/app/pond-world';
 import { createMotionPreference } from '~/pond/core/motion';
 import { createRandom } from '~/pond/core/random';
-import { CELL_WIDTH, createStage } from '~/pond/core/stage';
+import { CELL_HEIGHT, CELL_WIDTH, createStage } from '~/pond/core/stage';
 import { MAX_FOOD_PELLETS } from '~/pond/effects/koi-food';
+import { isOpenWater } from '~/pond/scenery/shore-map';
 
 const simulate = (world: PondWorld, seconds: number, onStep?: (time: number) => void) => {
   const dt = 1 / 30;
@@ -46,6 +47,25 @@ describe('pond world simulation', () => {
     expect(world.food.count).toBeGreaterThan(0);
     simulate(world, 40);
     expect(world.food.count).toBe(0);
+  });
+
+  it('ignores food thrown on the bank', () => {
+    const stage = createStage(1288, 710);
+    const world = new PondWorld(stage, createRandom(4), createMotionPreference(false), 0);
+    world.dropFood(world.layout.shoreline.rightEdge(300) + 40, 300);
+    expect(world.food.count).toBe(0);
+    expect(world.ripples.active).toHaveLength(0);
+  });
+
+  it('keeps scattered pellets off the grass when feeding beside the bank', () => {
+    const stage = createStage(1288, 710);
+    const world = new PondWorld(stage, createRandom(4), createMotionPreference(false), 0);
+    const x = 500;
+    let y = world.layout.shoreline.topEdge(x);
+    while (!isOpenWater(world.shore, stage, x, y)) y += CELL_HEIGHT;
+    for (let k = 0; k < 5; k++) world.dropFood(x, y);
+    expect(world.food.count).toBeGreaterThan(0);
+    expect(world.food.count).toBeLessThan(30);
   });
 
   it('gives every koi a tail root at least one glyph cell wide on a desktop stage', () => {

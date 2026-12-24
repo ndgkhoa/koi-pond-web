@@ -87,6 +87,8 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
   darken shadows with `SHADOW_GLOW` instead.
 - The koi body never tapers below `TAIL_ROOT_WIDTH`, and the tail starts inside the body, so the
   tail stays attached once it is sampled into cells.
+- Food only lands on open water (`isOpenWater`). Pellets on the bank would be hidden by shore
+  glyphs and often out of reach of the koi.
 - `shoreline.topEdge/rightEdge` clamp their curve parameter to `[0, 1]`. Without that, a
   negative base raised to `1.6` returned `NaN` and koi vanished. A unit simulation covers it.
 
