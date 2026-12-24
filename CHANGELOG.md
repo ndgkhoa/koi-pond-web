@@ -1,3 +1,15 @@
+# [1.3.0](https://github.com/ndgkhoa/koi-pond-web/compare/v1.2.0...v1.3.0) (2026-12-24)
+
+### Bug Fixes
+
+* keep petals off the stones and falling when the bank is empty ([395aa82](https://github.com/ndgkhoa/koi-pond-web/commit/395aa824c7da60f98bb35ae4e704acbd00bb9ed6))
+* let petals fall at an even pace ([9a5eb4b](https://github.com/ndgkhoa/koi-pond-web/commit/9a5eb4b3cac2abdc9b9a297053cdc39e41fb46d3))
+* skip missed notes and keep the music button in step with playback ([82c7016](https://github.com/ndgkhoa/koi-pond-web/commit/82c70166e9c67615d8660978ee0261643c9ea641))
+
+### Features
+
+* play an 8-bit tune from a stone water basin ([7db0a9e](https://github.com/ndgkhoa/koi-pond-web/commit/7db0a9ecf5b3ebef600eb418e02497786502c9dc))
+
 # [1.2.0](https://github.com/ndgkhoa/koi-pond-web/compare/v1.1.0...v1.2.0) (2026-12-24)
 
 ### Bug Fixes
