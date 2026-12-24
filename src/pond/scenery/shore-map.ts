@@ -1,3 +1,4 @@
+import { cellHash } from '~/pond/core/math';
 import { CELL_HEIGHT, CELL_WIDTH, cellCenterX, cellCenterY, type Stage } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { hollowShadow, landGlyph, waterCalm, waterDepth } from '~/pond/scenery/land-and-depth';
@@ -6,6 +7,7 @@ import type { PondLayout } from '~/pond/scenery/pond-layout';
 import { canopyGlyph } from '~/pond/scenery/sakura-canopy';
 import type { ShoreGlyph } from '~/pond/scenery/shore-palette';
 import { stoneBedShadow, stoneGlyph } from '~/pond/scenery/shore-stones';
+import { basinGlyph } from '~/pond/scenery/stone-basin';
 
 export interface ShoreMap {
   readonly codes: Uint16Array;
@@ -24,6 +26,7 @@ const shoreGlyphAt = (
   py: number,
   gap: number,
 ): ShoreGlyph | null =>
+  basinGlyph(layout.basin, col, row, cellHash(col, row)) ??
   canopyGlyph(layout.canopy, col, row, px, py) ??
   stoneGlyph(layout.stones, col, row, px, py) ??
   (gap < 0 ? landGlyph(col, row, px, py, gap, layout.tuftPhase) : null);

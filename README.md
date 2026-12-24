@@ -17,6 +17,7 @@ glyph cells that change, so it holds 60 fps at full screen.
 
 | Action                      | Result                                        |
 | --------------------------- | --------------------------------------------- |
+| Click / tap the stone basin | Plays or pauses a soft 8-bit tune             |
 | Click / tap the water       | Drops food; nearby koi turn and race for it   |
 | Flick the pointer near koi  | Startles them into a short burst away         |
 | Resize or rotate the screen | The pond is regenerated to fit                |
@@ -84,6 +85,7 @@ src/
     ├── render/     glyph palette, inks, scene buffer, glow layer, dirty-cell glyph layer
     ├── scenery/    shoreline, stones, sakura canopy, moonlit water, lily pads, shore map
     ├── effects/    ripples, koi food, sakura petals, fireflies
+    ├── music/      generated 8-bit tune: score, synth, player
     ├── koi/        varieties, steering, fish body, outline, drawing
     └── app/        pond world, render loop, DOM mount
 tests/

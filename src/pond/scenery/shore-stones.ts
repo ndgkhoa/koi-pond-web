@@ -16,24 +16,38 @@ export interface Stone {
   readonly y: number;
   readonly r: number;
   readonly phase: number;
+  readonly roughness: number;
 }
 
-export const createShoreStones = (stage: Stage, shoreline: Shoreline, random: Random): Stone[] => {
+const BASIN_SPACING = 1.3;
+
+export const createShoreStones = (
+  stage: Stage,
+  shoreline: Shoreline,
+  basin: Stone,
+  random: Random,
+): Stone[] => {
   const base = clamp(stage.shortSide * 0.085, 36, 80);
-  const x1 = stage.width * random.range(0.56, 0.64);
-  const x2 = x1 + base * 1.6;
+  const x = basin.x + basin.r + base * BASIN_SPACING;
   const y3 = stage.height * random.range(0.5, 0.62);
   const spots: readonly (readonly [number, number, number])[] = [
-    [x1, shoreline.topEdge(x1) + base * 0.6, 0.85],
-    [x2, shoreline.topEdge(x2) + base * 0.35, 0.55],
+    [x, shoreline.topEdge(x) + base * 0.35, 0.55],
     [shoreline.rightEdge(y3) - base * 0.1, y3, 0.9],
   ];
-  return spots.map(([x, y, scale]) => ({ x, y, r: base * scale, phase: random.range(0, TAU) }));
+  return spots.map(([sx, sy, scale]) => ({
+    x: sx,
+    y: sy,
+    r: base * scale,
+    phase: random.range(0, TAU),
+    roughness: 1,
+  }));
 };
 
 const stoneEdge = (stone: Stone, angle: number): number =>
   stone.r *
-  (1 + 0.12 * Math.sin(angle * 3 + stone.phase) + 0.07 * Math.sin(angle * 5 + stone.phase * 2));
+  (1 +
+    stone.roughness *
+      (0.12 * Math.sin(angle * 3 + stone.phase) + 0.07 * Math.sin(angle * 5 + stone.phase * 2)));
 
 export const stoneGap = (stones: readonly Stone[], px: number, py: number): number => {
   let gap = Number.POSITIVE_INFINITY;
