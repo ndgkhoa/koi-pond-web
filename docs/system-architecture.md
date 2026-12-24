@@ -55,7 +55,9 @@ For each cell, `AsciiRenderer` picks, in order:
    still drawn on the shore) or it is a faint sumi shadow.
 2. **Shore glyph**: precomputed once per resize in `ShoreMap` (canopy, branches, stones, moss, grass).
 3. **Water glyph**: wave, moon streak and depth shade, with precomputed `moonLight`,
-   `waterShade` and `waterLevel` per cell.
+   `waterShade`, `waterLevel` and `waterCalm` per cell. `waterCalm` is zero at the bank and rises
+   offshore in broad patches. It raises the wave height a cell needs before it shows a glyph, so
+   the middle of the pond stays quiet without dimming the crests that remain.
 
 Each choice also writes an RGB glow value into an `ImageData` the size of the grid.
 

@@ -23,6 +23,18 @@ export interface WaterDepth {
   readonly level: number;
 }
 
+const CALM_START_GAP = 40;
+const CALM_REACH = 130;
+const CALM_BASE = 0.16;
+const CALM_PATCH_SWING = 0.12;
+
+export const waterCalm = (px: number, py: number, gap: number): number => {
+  const offshore = clamp((gap - CALM_START_GAP) / CALM_REACH, 0, 1);
+  const patch =
+    Math.sin(px * 0.011 + Math.sin(py * 0.013) * 1.6) * Math.sin(py * 0.021 + px * 0.004);
+  return offshore * (CALM_BASE + CALM_PATCH_SWING * patch);
+};
+
 export const createBedHollows = (
   stage: Stage,
   shoreline: Shoreline,

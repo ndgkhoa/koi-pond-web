@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRandom } from '~/pond/core/random';
-import { createStage } from '~/pond/core/stage';
+import { cellCenterX, cellCenterY, createStage } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { createPondLayout, openWaterPoint } from '~/pond/scenery/pond-layout';
 import { buildShoreMap } from '~/pond/scenery/shore-map';
@@ -25,6 +25,17 @@ describe('shore map', () => {
       if (code !== EMPTY_GLYPH) continue;
       expect(Number.isFinite(map.waterShade[i])).toBe(true);
       expect(map.waterShade[i]).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps water lively at the bank and calms it offshore', () => {
+    for (const [i, calm] of map.waterCalm.entries()) {
+      if (map.codes[i] !== EMPTY_GLYPH) continue;
+      const px = cellCenterX(i % stage.cols);
+      const py = cellCenterY(Math.floor(i / stage.cols));
+      const gap = layout.shoreline.gap(px, py);
+      if (gap < 40) expect(calm).toBe(0);
+      if (gap > 170) expect(calm).toBeGreaterThan(0);
     }
   });
 
