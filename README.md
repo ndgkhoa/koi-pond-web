@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/ndgkhoa/koi-pond-web?sort=semver&label=Release&color=orange)](https://github.com/ndgkhoa/koi-pond-web/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[![Koi pond rendered in coloured ASCII: koi, lily pads, sakura petals and moonlight](.github/assets/koi-pond-preview.webp)](https://koi-pond.ndgkhoa.workers.dev)
+[![Koi pond rendered in coloured ASCII: koi, lily pads, a stone basin, sakura petals and moonlight](.github/assets/koi-pond-preview.webp)](https://koi-pond.ndgkhoa.workers.dev)
 
 A night-time **koi pond seen from above**, drawn entirely with coloured ASCII glyphs on a canvas.
 Six koi swim between lily pads and lotus flowers, sakura petals fall from a
