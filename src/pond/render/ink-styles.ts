@@ -42,6 +42,9 @@ export const INK_STYLES: readonly InkStyle[] = INK_DEFINITIONS.map((ink) => ({
   shadowBelow: ink.shadowBelow ?? 0,
 }));
 
+export const GOLD_INK_INDEX = INK_STYLES.findIndex(
+  ({ key: [r, g, b] }) => r === 0 && g === 1 && b === 1,
+);
 export const BLOSSOM_INK_INDEX = INK_STYLES.length - 1;
 export const NO_INK = -1;
 
