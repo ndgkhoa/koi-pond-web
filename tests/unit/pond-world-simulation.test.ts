@@ -111,6 +111,32 @@ describe('pond world simulation', () => {
     expect(touchdowns).toBeGreaterThan(0);
   });
 
+  it.each([
+    [1440, 810],
+    [390, 844],
+  ])('lets petals fall at an even pace at %ix%i', (width, height) => {
+    const world = new PondWorld(
+      createStage(width, height),
+      createRandom(8),
+      createMotionPreference(false),
+      0,
+    );
+    const starts: number[] = [];
+    let falling = new Set<object>();
+    let frame = 0;
+    simulate(world, 180, () => {
+      const now = world.petals.all.filter((petal) => petal.fall);
+      if (now.some((petal) => !falling.has(petal))) starts.push(frame);
+      falling = new Set(now);
+      frame++;
+    });
+    const framesPerSecond = frame / 180;
+    const gaps = starts.slice(1).map((start, i) => (start - (starts[i] ?? 0)) / framesPerSecond);
+    expect((starts[0] ?? frame) / framesPerSecond).toBeLessThan(7);
+    expect(Math.min(...gaps)).toBeGreaterThan(5);
+    expect(Math.max(...gaps)).toBeLessThan(10);
+  });
+
   it('rests drifting petals against stones instead of sliding over them', () => {
     const world = new PondWorld(
       createStage(1288, 710),
