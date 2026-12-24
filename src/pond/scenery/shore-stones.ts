@@ -17,6 +17,7 @@ export interface Stone {
   readonly r: number;
   readonly phase: number;
   readonly roughness: number;
+  readonly keepsPadsClear: boolean;
 }
 
 const BASIN_SPACING = 1.3;
@@ -40,6 +41,7 @@ export const createShoreStones = (
     r: base * scale,
     phase: random.range(0, TAU),
     roughness: 1,
+    keepsPadsClear: false,
   }));
 };
 

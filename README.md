@@ -8,7 +8,8 @@
 
 A night-time **koi pond seen from above**, drawn entirely with coloured ASCII glyphs on a canvas.
 Six koi swim between lily pads and lotus flowers, sakura petals fall from a
-blossoming tree and ripple the water, the moon shimmers, and fireflies blink over the bank. Rendering redraws only the
+blossoming tree and ripple the water, the moon shimmers, fireflies blink over the bank, and a
+stone basin plays an 8-bit tune. Rendering redraws only the
 glyph cells that change, so it holds 60 fps at full screen.
 
 ---

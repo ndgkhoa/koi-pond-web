@@ -86,6 +86,42 @@ test.describe('koi pond', () => {
     await expect(music).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('skips missed notes after the page stalls', async ({ page }) => {
+    await page.addInitScript(() => {
+      const late: number[] = [];
+      Object.assign(window, { lateNotes: late });
+      const { start } = OscillatorNode.prototype;
+      OscillatorNode.prototype.start = function (this: OscillatorNode, when = 0) {
+        if (when < this.context.currentTime) late.push(when);
+        start.call(this, when);
+      };
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Music' }).click();
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const end = performance.now() + 1200;
+      while (performance.now() < end);
+    });
+    await page.waitForTimeout(300);
+    const late = await page.evaluate(
+      () => (window as unknown as { lateNotes: number[] }).lateNotes,
+    );
+    expect(late).toEqual([]);
+  });
+
+  test('releases the music button when the browser refuses to resume', async ({ page }) => {
+    await page.goto('/');
+    const music = page.getByRole('button', { name: 'Music' });
+    await music.click();
+    await expect(music).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => {
+      AudioContext.prototype.resume = () => Promise.reject(new Error('audio device is busy'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(music).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('has no detectable accessibility violations', async ({ page }) => {
     await page.goto('/');
     const results = await new AxeBuilder({ page }).analyze();

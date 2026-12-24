@@ -21,9 +21,10 @@ export interface StoneBasin extends Stone {
 }
 
 const BOWL_RATIO = 0.7;
-const MOUTH_REACH = 0.42;
-const SPOUT_OVERHANG_COLS = 5;
+const MOUTH_OFFSET_COLS = 2;
+const SPOUT_OVERHANG_COLS = 3;
 const BAMBOO_NODE_SPACING = 5;
+const BAMBOO_NODE_OFFSET = 3;
 const FOOT_MOSS_RADIUS = 19;
 const EDGE_MARGIN = 8;
 
@@ -52,16 +53,19 @@ export const createStoneBasin = (
     r,
     phase: 0,
     roughness: 0,
+    keepsPadsClear: true,
     col,
     row,
     bowl,
-    mouthCol: col - Math.round((bowl * MOUTH_REACH) / CELL_WIDTH),
+    mouthCol: col - MOUTH_OFFSET_COLS,
     footCol: col - Math.ceil((r + spout) / CELL_WIDTH),
   };
 };
 
 const spoutCode = (basin: StoneBasin, col: number): number =>
-  (basin.mouthCol - col) % BAMBOO_NODE_SPACING === 3 ? BAMBOO_NODE_CODE : BAMBOO_CODE;
+  (basin.mouthCol - col) % BAMBOO_NODE_SPACING === BAMBOO_NODE_OFFSET
+    ? BAMBOO_NODE_CODE
+    : BAMBOO_CODE;
 
 export const basinGlyph = (
   basin: StoneBasin,
