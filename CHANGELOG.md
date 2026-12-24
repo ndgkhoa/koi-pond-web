@@ -1,3 +1,20 @@
+# [1.2.0](https://github.com/ndgkhoa/koi-pond-web/compare/v1.1.0...v1.2.0) (2026-12-24)
+
+### Bug Fixes
+
+* **effects:** rest petals against stones and fade them out ([4904f6d](https://github.com/ndgkhoa/koi-pond-web/commit/4904f6d365fad2cce24556bc45354a1a304107b8))
+
+### Features
+
+* **effects:** add fireflies over the bank ([ebc809f](https://github.com/ndgkhoa/koi-pond-web/commit/ebc809f4404c98ea4fba0eb3fba8f7a00469d3b8))
+* **effects:** drop petals from the canopy and ripple where they land ([572c951](https://github.com/ndgkhoa/koi-pond-web/commit/572c951c28252a3cd4297382c7ffb11120c775fe))
+* use a bowl of koi food as the cursor ([ea830ff](https://github.com/ndgkhoa/koi-pond-web/commit/ea830ff16eb42bdbd32246be5d3cb91a3145afc5))
+* use a dragonfly as the cursor ([ba74d86](https://github.com/ndgkhoa/koi-pond-web/commit/ba74d86261627ad4c4c35855dab1783ddc346221))
+
+### Reverts
+
+* Revert "feat: use a bowl of koi food as the cursor" ([c65c03c](https://github.com/ndgkhoa/koi-pond-web/commit/c65c03cef043aebec5ef080d08c4f10eb001772f))
+
 # [1.1.0](https://github.com/ndgkhoa/koi-pond-web/compare/v1.0.1...v1.1.0) (2026-12-24)
 
 ### Bug Fixes
