@@ -81,6 +81,12 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
 - `KoiFish` is a 16-segment spine with bend limits. Each frame `#chooseTarget` picks
   flee → food → wander; `koi-steering` adds separation (same depth layer only), stone
   avoidance, and clamps the target inside the shoreline.
+- Koi shadows fall 1.5 to 3 rows down and to the right, further for koi near the surface. The
+  offset is in pixels, not body lengths, because a shift smaller than a 7×12 cell is invisible.
+  Shadow ink must stay below the sumi `shadowBelow` value or it renders as solid koi glyphs;
+  darken shadows with `SHADOW_GLOW` instead.
+- The koi body never tapers below `TAIL_ROOT_WIDTH`, and the tail starts inside the body, so the
+  tail stays attached once it is sampled into cells.
 - `shoreline.topEdge/rightEdge` clamp their curve parameter to `[0, 1]`. Without that, a
   negative base raised to `1.6` returned `NaN` and koi vanished. A unit simulation covers it.
 
