@@ -3,7 +3,7 @@ import { createRandom } from '~/pond/core/random';
 import { cellCenterX, cellCenterY, createStage } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { createPondLayout, openWaterPoint } from '~/pond/scenery/pond-layout';
-import { buildShoreMap } from '~/pond/scenery/shore-map';
+import { buildShoreMap, isOpenWater } from '~/pond/scenery/shore-map';
 
 describe('shore map', () => {
   const stage = createStage(1288, 710);
@@ -37,6 +37,16 @@ describe('shore map', () => {
       if (gap < 40) expect(calm).toBe(0);
       if (gap > 170) expect(calm).toBeGreaterThan(0);
     }
+  });
+
+  it('tells open water apart from the bank, stones and points off stage', () => {
+    const water = openWaterPoint(layout, createRandom(2));
+    const stone = layout.stones[0];
+    expect(isOpenWater(map, stage, water.x, water.y)).toBe(true);
+    expect(isOpenWater(map, stage, stone?.x ?? 0, stone?.y ?? 0)).toBe(false);
+    expect(isOpenWater(map, stage, layout.shoreline.rightEdge(300) + 30, 300)).toBe(false);
+    expect(isOpenWater(map, stage, -1, 300)).toBe(false);
+    expect(isOpenWater(map, stage, 300, stage.height + 50)).toBe(false);
   });
 
   it('builds the same pond from the same seed', () => {
