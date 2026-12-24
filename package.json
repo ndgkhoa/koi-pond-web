@@ -1,6 +1,6 @@
 {
   "name": "koi-pond-web",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "Top-down ASCII koi pond rendered on canvas: koi, lily pads, drifting sakura petals and moonlight.",
   "license": "MIT",
