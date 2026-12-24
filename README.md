@@ -7,20 +7,20 @@
 [![Koi pond rendered in coloured ASCII: koi, lily pads, sakura petals and moonlight](.github/assets/koi-pond-preview.jpg)](https://koi-pond.ndgkhoa.workers.dev)
 
 A night-time **koi pond seen from above**, drawn entirely with coloured ASCII glyphs on a canvas.
-Six koi swim between lily pads and lotus flowers, sakura petals drift on the wind, the moon
-shimmers on the water, and a blossoming tree hangs over the bank. Rendering redraws only the
+Six koi swim between lily pads and lotus flowers, sakura petals fall from a
+blossoming tree and ripple the water, the moon shimmers, and fireflies blink over the bank. Rendering redraws only the
 glyph cells that change, so it holds 60 fps at full screen.
 
 ---
 
 ## Interaction
 
-| Action                      | Result                                      |
-| --------------------------- | ------------------------------------------- |
-| Click / tap the water       | Drops food; nearby koi turn and race for it |
-| Flick the pointer near koi  | Startles them into a short burst away       |
-| Resize or rotate the screen | The pond is regenerated to fit              |
-| `prefers-reduced-motion`    | Slower water, petals hold still             |
+| Action                      | Result                                        |
+| --------------------------- | --------------------------------------------- |
+| Click / tap the water       | Drops food; nearby koi turn and race for it   |
+| Flick the pointer near koi  | Startles them into a short burst away         |
+| Resize or rotate the screen | The pond is regenerated to fit                |
+| `prefers-reduced-motion`    | Slower water; petals and fireflies hold still |
 
 ---
 
@@ -83,7 +83,7 @@ src/
     ├── core/       math, seeded random, stage grid, motion preference, canvas paths
     ├── render/     glyph palette, inks, scene buffer, glow layer, dirty-cell glyph layer
     ├── scenery/    shoreline, stones, sakura canopy, moonlit water, lily pads, shore map
-    ├── effects/    ripples, koi food, sakura petals
+    ├── effects/    ripples, koi food, sakura petals, fireflies
     ├── koi/        varieties, steering, fish body, outline, drawing
     └── app/        pond world, render loop, DOM mount
 tests/
