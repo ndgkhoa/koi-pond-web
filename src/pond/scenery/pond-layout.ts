@@ -28,7 +28,7 @@ export const createPondLayout = (stage: Stage, random: Random): PondLayout => {
   const basin = createStoneBasin(stage, shoreline, canopy.x - canopy.r, random);
   const stones = [basin, ...createShoreStones(stage, shoreline, basin, random)];
   const hollows = createBedHollows(stage, shoreline, random);
-  const lilyPads = createLilyPads(stage, shoreline, stones, basin, random);
+  const lilyPads = createLilyPads(stage, shoreline, stones, random);
   const tuftPhase = [random.range(0, TAU), random.range(0, TAU)] as const;
   return { stage, shoreline, moon, canopy, basin, stones, hollows, lilyPads, tuftPhase };
 };

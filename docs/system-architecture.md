@@ -14,7 +14,10 @@ flowchart LR
   App -->|every frame| Renderer[AsciiRenderer]
   World --> Layout[PondLayout]
   World --> School[KoiFish x6]
-  World --> Effects[Ripples / Food / Petals / Fireflies]
+  App --> Button[MusicButton]
+  Button --> Player[MusicPlayer / ChipSynth]
+  Button -->|each heard note| Effects
+  World --> Effects[Ripples / Food / Petals / Fireflies / Basin]
   Layout --> ShoreMap[ShoreMap]
   Renderer --> Buffer[SceneBuffer]
   Renderer --> Glow[GlowLayer canvas]
@@ -34,7 +37,7 @@ sequenceDiagram
   App->>World: update(dt, time)
   App->>Buf: beginScene() → ctx scaled 1/cell
   World->>Buf: draw koi, food, ripples, pads, petals in ink channels
-  App->>R: present(waterTime)
+  App->>R: present(waterTime, lights, basin)
   R->>Buf: classify() pixel → ink + value
   R->>R: compose each cell: ink glyph / shore glyph / water glyph + glow rgb
   R->>Glow: putImageData → blur → scale up
@@ -93,14 +96,17 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
   drawn larger while high. Touchdown adds a small ripple and hands the petal to the drift
   simulation. Petals that drift into the bank or a stone rest there, shrink away and are
   released again, so the number of petals never grows. One clock picks a resting petal every
-  6–8 seconds, which keeps the fall even instead of letting many leave at once.
+  6–8 seconds, which keeps the fall even instead of letting many leave at once. If none
+  rests on the bank, the petal that has floated longest sinks and falls again.
 - The stone basin is one of the shore stones, so koi, pads and petals already avoid it. Its rim
   and bamboo spout are baked into the shore map; `paintBasinSurface` repaints only its water
   after composition. A transparent `<button>` sits on top for pointer, keyboard and screen readers.
 - `MusicPlayer` creates the `AudioContext` on the first press, because browsers block sound before
   a user gesture. It schedules notes about 150 ms ahead on the audio clock, since timers alone
-  drift audibly, and suspends the context when paused or when the tab is hidden. Each lead note
-  drops one ring in the basin when it is heard, not when it is scheduled.
+  drift audibly. Notes missed while the page was stalled are skipped, because scheduling them
+  late would sound them all at once. It suspends the context when paused or when the tab is hidden. A lead note
+  drops a ring in the basin when it is heard, not when it is scheduled; notes that follow too
+  closely share a ring, because the bowl only has room for a few.
 - `Fireflies` hover over the bank, not the water, where a gold dot would read as food. The
   renderer paints them after composing the cells (`paintLightSpots`) because ink other than
   blossom is hidden on shore cells.

@@ -32,8 +32,8 @@ marked _(review)_.
 - Unit tests: one `describe` per module named after it in plain words, `it` sentences in the
   present tense, seeded randomness, no mocks. E2E: one `test.describe` per behaviour group.
 - `src/pond/**` is framework-free. It must not import from Astro (Biome-enforced).
-- Dependencies flow one way: `core` ← `render` / `scenery` ← `effects` / `koi` ← `app`; `music` stands alone and only `app` uses it
-  (Biome-enforced per folder).
+- Dependencies flow one way: `core` ← `render` / `scenery` ← `effects` / `koi` ← `app`;
+  `music` stands alone and only `app` uses it (Biome-enforced per folder).
 - Keep files under ~200 lines. Split by responsibility, not by type.
 - Named exports only. Default exports are allowed only where a tool requires them
   (`*.config.ts`, `.astro`).

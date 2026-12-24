@@ -1,17 +1,23 @@
+import {
+  ACCENTED_HAT,
+  ARPEGGIO,
+  BASS,
+  ECHO,
+  HAT,
+  KICK,
+  LEAD,
+  LIMITER,
+  type NoiseVoice,
+  SNARE,
+  VIBRATO,
+  type Voice,
+} from '~/pond/music/chip-voices';
+
 const HARMONICS = 24;
 const SILENCE = 0.0001;
 const SUSTAIN = 0.45;
-const VIBRATO_HZ = 5.2;
-const VIBRATO_CENTS = 9;
-const VIBRATO_FROM_SECONDS = 0.3;
-
-interface Envelope {
-  readonly peak: number;
-  readonly attack: number;
-  readonly hold: number;
-  readonly release: number;
-  readonly echo?: number;
-}
+const MIN_DECAY_SECONDS = 0.01;
+const NOISE_START_RANGE = 0.5;
 
 const frequency = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 
@@ -41,122 +47,118 @@ export class ChipSynth {
     this.#context = context;
     this.output = context.createGain();
     this.#echo = this.#createEcho(echoSeconds);
-    this.#thinPulse = pulseWave(context, 0.25);
-    this.#squarePulse = pulseWave(context, 0.5);
+    this.#thinPulse = pulseWave(context, LEAD.duty);
+    this.#squarePulse = pulseWave(context, ARPEGGIO.duty);
     this.#noise = noiseBuffer(context);
     const limiter = context.createDynamicsCompressor();
-    limiter.threshold.value = -14;
-    limiter.ratio.value = 4;
+    limiter.threshold.value = LIMITER.threshold;
+    limiter.ratio.value = LIMITER.ratio;
     this.output.connect(limiter).connect(context.destination);
   }
 
   lead(time: number, midi: number, seconds: number): void {
-    const voice = { peak: 0.17, attack: 0.008, hold: seconds, release: 0.09, echo: 0.35 };
-    const tone = this.#oscillator(
-      time,
-      midi,
-      voice,
-      this.#lowpass(2600, this.#envelope(time, voice)),
-    );
+    const filter = this.#filter('lowpass', LEAD.cutoff, this.#envelope(time, LEAD, seconds));
+    const tone = this.#tone(time, frequency(midi), LEAD, seconds, filter);
     tone.setPeriodicWave(this.#thinPulse);
-    if (seconds > VIBRATO_FROM_SECONDS) this.#vibrato(tone, time, seconds);
+    if (seconds > VIBRATO.fromSeconds) this.#vibrato(tone, time, seconds);
   }
 
   arpeggio(time: number, midi: number, seconds: number): void {
-    const voice = { peak: 0.04, attack: 0.004, hold: seconds, release: 0.04, echo: 0.12 };
-    const tone = this.#oscillator(
-      time,
-      midi,
-      voice,
-      this.#lowpass(1700, this.#envelope(time, voice)),
-    );
+    const envelope = this.#envelope(time, ARPEGGIO, seconds);
+    const filter = this.#filter('lowpass', ARPEGGIO.cutoff, envelope);
+    const tone = this.#tone(time, frequency(midi), ARPEGGIO, seconds, filter);
     tone.setPeriodicWave(this.#squarePulse);
   }
 
   bass(time: number, midi: number, seconds: number): void {
-    const voice = { peak: 0.26, attack: 0.008, hold: seconds, release: 0.06 };
-    this.#oscillator(time, midi, voice, this.#envelope(time, voice)).type = 'triangle';
+    const envelope = this.#envelope(time, BASS, seconds);
+    this.#tone(time, frequency(midi), BASS, seconds, envelope).type = 'triangle';
   }
 
   kick(time: number): void {
-    const voice = { peak: 0.14, attack: 0.003, hold: 0.16, release: 0.08 };
-    const tone = this.#oscillator(time, 36, voice, this.#envelope(time, voice));
-    tone.frequency.setValueAtTime(120, time);
-    tone.frequency.exponentialRampToValueAtTime(46, time + 0.11);
+    const [from, to] = KICK.sweep;
+    const envelope = this.#envelope(time, KICK, KICK.seconds);
+    const tone = this.#tone(time, from, KICK, KICK.seconds, envelope);
+    tone.frequency.setValueAtTime(from, time);
+    tone.frequency.exponentialRampToValueAtTime(to, time + KICK.drop);
   }
 
   snare(time: number): void {
-    this.#burst(time, 'bandpass', 1800, { peak: 0.035, attack: 0.002, hold: 0.07, release: 0.03 });
+    this.#burst(time, SNARE);
   }
 
   hat(time: number, accented: boolean): void {
-    const peak = accented ? 0.02 : 0.01;
-    this.#burst(time, 'highpass', 7000, { peak, attack: 0.002, hold: 0.02, release: 0.03 });
+    this.#burst(time, accented ? ACCENTED_HAT : HAT);
   }
 
   #createEcho(seconds: number): GainNode {
     const input = this.#context.createGain();
     const delay = this.#context.createDelay(1);
-    const damping = this.#lowpass(1800, this.output);
+    const damping = this.#filter('lowpass', ECHO.cutoff, this.output);
     const feedback = this.#context.createGain();
     delay.delayTime.value = seconds;
-    feedback.gain.value = 0.34;
+    feedback.gain.value = ECHO.feedback;
     input.connect(delay).connect(damping);
     damping.connect(feedback).connect(delay);
     return input;
   }
 
-  #lowpass(cutoff: number, destination: AudioNode): BiquadFilterNode {
+  #filter(type: BiquadFilterType, cutoff: number, destination: AudioNode): BiquadFilterNode {
     const filter = this.#context.createBiquadFilter();
-    filter.type = 'lowpass';
+    filter.type = type;
     filter.frequency.value = cutoff;
     filter.connect(destination);
     return filter;
   }
 
-  #envelope(time: number, { peak, attack, hold, release, echo }: Envelope): GainNode {
-    const gain = this.#context.createGain();
-    gain.gain.setValueAtTime(SILENCE, time);
-    gain.gain.linearRampToValueAtTime(peak, time + attack);
-    gain.gain.exponentialRampToValueAtTime(peak * SUSTAIN, time + Math.max(attack + 0.01, hold));
-    gain.gain.exponentialRampToValueAtTime(SILENCE, time + hold + release);
-    gain.connect(this.output);
+  #envelope(time: number, { peak, attack, release, echo }: Voice, seconds: number): GainNode {
+    const node = this.#context.createGain();
+    const decayed = time + Math.max(attack + MIN_DECAY_SECONDS, seconds);
+    node.gain.setValueAtTime(SILENCE, time);
+    node.gain.linearRampToValueAtTime(peak, time + attack);
+    node.gain.exponentialRampToValueAtTime(peak * SUSTAIN, decayed);
+    node.gain.exponentialRampToValueAtTime(SILENCE, time + seconds + release);
+    node.connect(this.output);
     if (echo) {
       const send = this.#context.createGain();
       send.gain.value = echo;
-      gain.connect(send).connect(this.#echo);
+      node.connect(send).connect(this.#echo);
     }
-    return gain;
+    return node;
   }
 
-  #oscillator(time: number, midi: number, voice: Envelope, destination: AudioNode): OscillatorNode {
+  #tone(
+    time: number,
+    hertz: number,
+    voice: Voice,
+    seconds: number,
+    destination: AudioNode,
+  ): OscillatorNode {
     const oscillator = this.#context.createOscillator();
-    oscillator.frequency.value = frequency(midi);
+    oscillator.frequency.value = hertz;
     oscillator.connect(destination);
     oscillator.start(time);
-    oscillator.stop(time + voice.hold + voice.release);
+    oscillator.stop(time + seconds + voice.release);
     return oscillator;
   }
 
   #vibrato(tone: OscillatorNode, time: number, seconds: number): void {
     const wobble = this.#context.createOscillator();
     const depth = this.#context.createGain();
-    wobble.frequency.value = VIBRATO_HZ;
+    wobble.frequency.value = VIBRATO.hertz;
     depth.gain.setValueAtTime(0, time);
-    depth.gain.linearRampToValueAtTime(VIBRATO_CENTS, time + seconds);
+    depth.gain.linearRampToValueAtTime(VIBRATO.cents, time + seconds);
     wobble.connect(depth).connect(tone.detune);
     wobble.start(time);
     wobble.stop(time + seconds);
   }
 
-  #burst(time: number, type: BiquadFilterType, cutoff: number, voice: Envelope): void {
+  #burst(time: number, voice: NoiseVoice): void {
     const source = this.#context.createBufferSource();
-    const filter = this.#context.createBiquadFilter();
+    const envelope = this.#envelope(time, voice, voice.seconds);
     source.buffer = this.#noise;
-    filter.type = type;
-    filter.frequency.value = cutoff;
-    source.connect(filter).connect(this.#envelope(time, voice));
-    source.start(time, Math.random() * 0.5);
-    source.stop(time + voice.hold + voice.release);
+    source.connect(this.#filter(voice.filter, voice.cutoff, envelope));
+    source.start(time, Math.random() * NOISE_START_RANGE);
+    source.stop(time + voice.seconds + voice.release);
   }
 }

@@ -7,7 +7,7 @@ const LOOKAHEAD_SECONDS = 0.15;
 const PUMP_MILLISECONDS = 30;
 const START_DELAY_SECONDS = 0.1;
 const FADE_SECONDS = 0.12;
-const SUSPEND_AFTER_MILLISECONDS = 900;
+const SUSPEND_AFTER_MILLISECONDS = 2500;
 const ECHO_SECONDS = EIGHTH_SECONDS * 1.5;
 
 interface Stereo {
@@ -50,10 +50,17 @@ export class MusicPlayer {
     this.#sleep = window.setTimeout(() => this.#suspend(), SUSPEND_AFTER_MILLISECONDS);
   }
 
-  setAudible(audible: boolean): void {
+  async setAudible(audible: boolean): Promise<void> {
     if (!this.#playing) return;
-    if (audible) this.#stereo?.context.resume().catch(() => this.pause());
-    else this.#suspend();
+    if (!audible) {
+      this.#suspend();
+      return;
+    }
+    try {
+      await this.#stereo?.context.resume();
+    } catch {
+      this.pause();
+    }
   }
 
   takePlayedNotes(): number {
@@ -91,6 +98,9 @@ export class MusicPlayer {
   }
 
   #schedule({ context, synth }: Stereo): void {
+    if (this.#nextTime < context.currentTime) {
+      this.#nextTime = context.currentTime + START_DELAY_SECONDS;
+    }
     while (this.#nextTime < context.currentTime + LOOKAHEAD_SECONDS) {
       if (performStep(synth, this.#step, this.#nextTime)) this.#upcoming.push(this.#nextTime);
       this.#nextTime += EIGHTH_SECONDS;

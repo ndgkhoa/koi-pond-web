@@ -21,6 +21,7 @@ tested Astro site so it can be maintained, measured and deployed like production
 | F4  | A fast pointer flick near a koi makes it flee briefly                                                                                         |
 | F5  | Scene rebuilds to fit any viewport size and device pixel ratio                                                                                |
 | F6  | `prefers-reduced-motion` slows the water and freezes petals and fireflies                                                                     |
+| F7  | A stone basin on the top bank plays or pauses a generated 8-bit tune; music is off until pressed and stops while the tab is hidden            |
 
 ## Non-functional requirements
 
@@ -35,7 +36,7 @@ tested Astro site so it can be maintained, measured and deployed like production
 
 ## Out of scope
 
-Sound, multiple pages, user accounts, persistence, i18n, a UI framework.
+Multiple pages, user accounts, persistence, i18n, a UI framework.
 
 ## Success criteria
 

@@ -2,28 +2,24 @@ import type { BasinRipples } from '~/pond/effects/basin-ripples';
 import { MusicPlayer } from '~/pond/music/music-player';
 import type { StoneBasin } from '~/pond/scenery/stone-basin';
 
-const NOTE_RIPPLE = 0.85;
-
 export class MusicButton {
   readonly #button: HTMLButtonElement;
   readonly #player = new MusicPlayer();
-  #hovered = false;
+  #highlighted = { pointed: false, focused: false };
 
   constructor(button: HTMLButtonElement, signal: AbortSignal) {
     this.#button = button;
     const options = { signal };
     button.addEventListener('click', () => this.#toggle(), options);
-    for (const type of ['pointerenter', 'focus'] as const) {
-      button.addEventListener(type, () => this.#hover(true), options);
-    }
-    for (const type of ['pointerleave', 'blur'] as const) {
-      button.addEventListener(type, () => this.#hover(false), options);
-    }
-    document.addEventListener(
-      'visibilitychange',
-      () => this.#player.setAudible(!document.hidden),
+    button.addEventListener('pointerenter', () => this.#highlight({ pointed: true }), options);
+    button.addEventListener('pointerleave', () => this.#highlight({ pointed: false }), options);
+    button.addEventListener(
+      'focus',
+      () => this.#highlight({ focused: button.matches(':focus-visible') }),
       options,
     );
+    button.addEventListener('blur', () => this.#highlight({ focused: false }), options);
+    document.addEventListener('visibilitychange', () => this.#followVisibility(), options);
     signal.addEventListener('abort', () => this.#player.dispose(), { once: true });
   }
 
@@ -37,8 +33,9 @@ export class MusicButton {
   }
 
   animate(ripples: BasinRipples): void {
-    ripples.setState(this.#player.playing, this.#hovered);
-    if (this.#player.takePlayedNotes() > 0) ripples.ring(NOTE_RIPPLE);
+    const { pointed, focused } = this.#highlighted;
+    ripples.setState({ playing: this.#player.playing, hovered: pointed || focused });
+    if (this.#player.takePlayedNotes() > 0) ripples.ring();
   }
 
   async #toggle(): Promise<void> {
@@ -51,11 +48,16 @@ export class MusicButton {
     this.#reflectState();
   }
 
-  #reflectState(): void {
-    this.#button.setAttribute('aria-pressed', String(this.#player.playing));
+  async #followVisibility(): Promise<void> {
+    await this.#player.setAudible(!document.hidden);
+    this.#reflectState();
   }
 
-  #hover(hovered: boolean): void {
-    this.#hovered = hovered;
+  #highlight(change: { pointed: boolean } | { focused: boolean }): void {
+    this.#highlighted = { ...this.#highlighted, ...change };
+  }
+
+  #reflectState(): void {
+    this.#button.setAttribute('aria-pressed', String(this.#player.playing));
   }
 }
