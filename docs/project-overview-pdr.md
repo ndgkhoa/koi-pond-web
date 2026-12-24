@@ -13,14 +13,14 @@ tested Astro site so it can be maintained, measured and deployed like production
 
 ## Functional requirements
 
-| ID  | Requirement                                                                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| F1  | Render shoreline, grass, stones, sakura canopy, moon reflection, lily pads with lotus, petals, ripples, food and six koi as glyphs |
-| F2  | Koi wander, keep personal space per depth layer, avoid stones, stay inside the shoreline                                           |
-| F3  | Click/tap on open water drops food; nearby koi chase and eat it, leaving a ripple                                                  |
-| F4  | A fast pointer flick near a koi makes it flee briefly                                                                              |
-| F5  | Scene rebuilds to fit any viewport size and device pixel ratio                                                                     |
-| F6  | `prefers-reduced-motion` slows the water and freezes drifting petals                                                               |
+| ID  | Requirement                                                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | Render shoreline, grass, stones, sakura canopy, moon reflection, lily pads with lotus, petals, ripples, food, fireflies and six koi as glyphs |
+| F2  | Koi wander, keep personal space per depth layer, avoid stones, stay inside the shoreline                                                      |
+| F3  | Click/tap on open water drops food; nearby koi chase and eat it, leaving a ripple                                                             |
+| F4  | A fast pointer flick near a koi makes it flee briefly                                                                                         |
+| F5  | Scene rebuilds to fit any viewport size and device pixel ratio                                                                                |
+| F6  | `prefers-reduced-motion` slows the water and freezes petals and fireflies                                                                     |
 
 ## Non-functional requirements
 

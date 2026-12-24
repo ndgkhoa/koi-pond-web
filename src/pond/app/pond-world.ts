@@ -1,6 +1,7 @@
 import type { MotionPreference } from '~/pond/core/motion';
 import type { Random } from '~/pond/core/random';
 import type { Stage } from '~/pond/core/stage';
+import { Fireflies } from '~/pond/effects/fireflies';
 import { KoiFood } from '~/pond/effects/koi-food';
 import { SakuraPetals } from '~/pond/effects/sakura-petals';
 import { WaterRipples } from '~/pond/effects/water-ripples';
@@ -17,6 +18,7 @@ export class PondWorld {
   readonly ripples: WaterRipples;
   readonly food: KoiFood;
   readonly petals: SakuraPetals;
+  readonly fireflies: Fireflies;
   readonly school: readonly KoiFish[];
   readonly #swim: SwimContext;
   readonly #motion: MotionPreference;
@@ -28,6 +30,7 @@ export class PondWorld {
     this.ripples = new WaterRipples(motion);
     this.food = new KoiFood(this.ripples, random, (x, y) => isOpenWater(this.shore, stage, x, y));
     this.petals = new SakuraPetals(this.layout, random, this.ripples, startTime);
+    this.fireflies = new Fireflies(this.layout, random, motion);
     this.school = KOI_LINEUP.map((variety) => new KoiFish(variety, this.layout, random)).sort(
       (a, b) => b.depth - a.depth,
     );
@@ -38,6 +41,7 @@ export class PondWorld {
     for (const koi of this.school) koi.update(dt, time, this.#swim);
     this.ripples.update(dt);
     this.food.update(dt);
+    this.fireflies.update(time);
     if (!this.#motion.reduced) this.petals.update(dt, time);
   }
 

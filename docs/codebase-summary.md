@@ -15,8 +15,9 @@
 | `src/pond/render/glow-layer.ts`                     | Blurred glow underlay canvas                                                                              |
 | `src/pond/render/glyph-atlas.ts` / `glyph-layer.ts` | Pre-rendered glyph atlas and dirty-cell blitting                                                          |
 | `src/pond/render/ascii-renderer.ts`                 | Per-cell composition of ink, shore and water                                                              |
+| `src/pond/render/light-spots.ts`                    | Gold points of light with a halo, painted over composed cells                                             |
 | `src/pond/scenery/`                                 | Shoreline curves, stones, sakura canopy, land and depth, moonlit water, lily pads, layout, shore map      |
-| `src/pond/effects/`                                 | Water ripples, koi food, sakura petals                                                                    |
+| `src/pond/effects/`                                 | Water ripples, koi food, petals, fireflies                                                                |
 | `src/pond/koi/`                                     | Varieties and markings, steering, fish body, outline geometry, drawing                                    |
 | `src/pond/app/`                                     | `PondWorld` (owns one scene), `KoiPondApp` (loop, resize, pointer), `mount-koi-pond`                      |
 | `tests/unit/`                                       | Random, palette, shoreline, water, shore map, steering, world simulation                                  |

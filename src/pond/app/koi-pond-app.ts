@@ -87,7 +87,7 @@ export class KoiPondApp {
     world.draw(this.#renderer.beginScene(), time);
     const waterTime =
       (Math.floor(time * WATER_TICKS_PER_SECOND) / WATER_TICKS_PER_SECOND) * this.#motion.scale;
-    this.#renderer.present(waterTime);
+    this.#renderer.present(waterTime, world.fireflies.lights);
     this.#frame = requestAnimationFrame(this.#tick);
   };
 

@@ -4,6 +4,7 @@ import { GlowLayer } from '~/pond/render/glow-layer';
 import { GlyphLayer } from '~/pond/render/glyph-layer';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
 import { BLOSSOM_INK_INDEX, INK_STYLES, type InkStyle, NO_INK } from '~/pond/render/ink-styles';
+import { type LightSpot, paintLightSpots } from '~/pond/render/light-spots';
 import { SceneBuffer } from '~/pond/render/scene-buffer';
 import { waterCode, waterWave, writeWaterGlow } from '~/pond/scenery/moonlit-water';
 import type { ShoreMap } from '~/pond/scenery/shore-map';
@@ -51,7 +52,7 @@ export class AsciiRenderer {
     return this.#buffer.begin();
   }
 
-  present(waterTime: number): number {
+  present(waterTime: number, lights: readonly LightSpot[]): number {
     const stage = this.#stage;
     const shore = this.#shore;
     if (!(stage && shore)) return 0;
@@ -63,6 +64,7 @@ export class AsciiRenderer {
         this.#cells[i] = this.#composeCell(shore, i, col, row, waterTime, out);
       }
     }
+    paintLightSpots(lights, stage, this.#cells, out);
     this.#glow.present();
     return this.#glyphs.draw(this.#cells);
   }
