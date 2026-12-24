@@ -21,10 +21,14 @@ const FIN_INK: Record<KoiBase, string> = {
 const FIN_SEGMENT = 3;
 const SPINE_HIGHLIGHT = 'rgb(40,40,0)';
 
+const SHADOW_NEAR_BED = 14;
+const SHADOW_DEPTH_RANGE = 20;
+const SHADOW_SLANT = 0.6;
+
 export const drawKoiShadow = (ctx: CanvasRenderingContext2D, koi: KoiFish): void => {
-  const offset = 4 + (1 - koi.depth) * 8;
+  const offset = SHADOW_NEAR_BED + (1 - koi.depth) * SHADOW_DEPTH_RANGE;
   ctx.save();
-  ctx.translate(offset * 0.6, offset);
+  ctx.translate(offset * SHADOW_SLANT, offset);
   ctx.fillStyle = sumiInk(0.24 * (1 - koi.depth * 0.4));
   withBlur(ctx, 1, () => {
     traceSmoothClosed(ctx, koi.outline);
@@ -41,7 +45,7 @@ const drawFins = (ctx: CanvasRenderingContext2D, koi: KoiFish): void => {
   const a = koi.dirs[FIN_SEGMENT] ?? 0;
   const w = koi.widthAt(FIN_SEGMENT / (koi.body.length - 1));
   const flap = Math.sin(koi.phase * 0.7) * 0.25;
-  const fin = koi.length * 0.15;
+  const fin = koi.length * 0.18;
   ctx.fillStyle = FIN_INK[koi.base];
   for (const side of [1, -1]) {
     const ang = a + Math.PI - side * (0.8 + flap);

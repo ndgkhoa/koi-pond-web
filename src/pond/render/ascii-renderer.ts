@@ -14,6 +14,8 @@ export interface RenderLayers {
   readonly glyphs: HTMLCanvasElement;
 }
 
+const SHADOW_GLOW = 0.3;
+
 const inkTone = (value: number): number => {
   if (value < 0.42) return 0;
   return value < 0.78 ? 1 : 2;
@@ -113,7 +115,7 @@ export class AsciiRenderer {
     const light = (shore.moonLight[i] ?? 0) * Math.min(1, shade);
     const wave = waterWave(col, row, t);
     const dim = shadowed || shade < 0.5;
-    writeWaterGlow(out, i * 4, light, wave, (shadowed ? 0.4 : 1) * shade);
+    writeWaterGlow(out, i * 4, light, wave, (shadowed ? SHADOW_GLOW : 1) * shade);
     const level = shore.waterLevel[i] ?? 0;
     return waterCode(col, row, t, wave, light, dim, level, shore.waterCalm[i] ?? 0);
   }

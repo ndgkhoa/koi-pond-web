@@ -14,6 +14,8 @@ export interface SpinePoint extends Point {
   readonly dir: number;
 }
 
+const TAIL_JOINT = 0.92;
+
 export const traceKoiOutline = (koi: KoiShape): Point[] => {
   const n = koi.body.length;
   const head = koi.body[0];
@@ -56,6 +58,9 @@ export const spineOffset = (koi: KoiShape, s: number, lateral: number): SpinePoi
 export const traceKoiTail = (ctx: CanvasRenderingContext2D, koi: KoiShape): void => {
   const root = koi.body.at(-1);
   if (!root) return;
+  const joint = spineOffset(koi, TAIL_JOINT, 0);
+  const left = spineOffset(koi, TAIL_JOINT, 1);
+  const right = spineOffset(koi, TAIL_JOINT, -1);
   const a = koi.tailAngle + Math.sin(koi.phase) * 0.3;
   const reach = koi.length * 0.32;
   const at = (da: number, k: number): Point => ({
@@ -70,10 +75,11 @@ export const traceKoiTail = (ctx: CanvasRenderingContext2D, koi: KoiShape): void
   const rc = at(-0.22, 0.85);
   const ro = at(-0.42, 0.55);
   ctx.beginPath();
-  ctx.moveTo(root.x, root.y);
+  ctx.moveTo(joint.x, joint.y);
+  ctx.lineTo(right.x, right.y);
   ctx.quadraticCurveTo(lo.x, lo.y, l.x, l.y);
   ctx.quadraticCurveTo(lc.x, lc.y, notch.x, notch.y);
   ctx.quadraticCurveTo(rc.x, rc.y, r.x, r.y);
-  ctx.quadraticCurveTo(ro.x, ro.y, root.x, root.y);
+  ctx.quadraticCurveTo(ro.x, ro.y, left.x, left.y);
   ctx.closePath();
 };

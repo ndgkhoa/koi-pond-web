@@ -22,6 +22,7 @@ import {
 import { openWaterPoint, type PondLayout } from '~/pond/scenery/pond-layout';
 
 const KOI_SEGMENTS = 16;
+const TAIL_ROOT_WIDTH = 0.42;
 const MAX_BEND = 0.22;
 const FLEE_SECONDS = 1.4;
 const WANDER_ARRIVAL = 100;
@@ -108,7 +109,7 @@ export class KoiFish implements SchoolMate {
 
   widthAt(t: number): number {
     const swell = Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.82)) ** 0.6;
-    return this.halfWidth * Math.max(0.14, swell) * (1 - 0.3 * t);
+    return this.halfWidth * Math.max(TAIL_ROOT_WIDTH, swell) * (1 - 0.3 * t);
   }
 
   startle(x: number, y: number, time: number): void {

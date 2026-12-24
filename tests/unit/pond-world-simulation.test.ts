@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PondWorld } from '~/pond/app/pond-world';
 import { createMotionPreference } from '~/pond/core/motion';
 import { createRandom } from '~/pond/core/random';
-import { createStage } from '~/pond/core/stage';
+import { CELL_WIDTH, createStage } from '~/pond/core/stage';
 import { MAX_FOOD_PELLETS } from '~/pond/effects/koi-food';
 
 const simulate = (world: PondWorld, seconds: number, onStep?: (time: number) => void) => {
@@ -46,6 +46,12 @@ describe('pond world simulation', () => {
     expect(world.food.count).toBeGreaterThan(0);
     simulate(world, 40);
     expect(world.food.count).toBe(0);
+  });
+
+  it('gives every koi a tail root at least one glyph cell wide on a desktop stage', () => {
+    const stage = createStage(1288, 710);
+    const world = new PondWorld(stage, createRandom(4), createMotionPreference(false), 0);
+    for (const koi of world.school) expect(koi.widthAt(1) * 2).toBeGreaterThan(CELL_WIDTH);
   });
 
   it('caps the number of floating pellets', () => {
