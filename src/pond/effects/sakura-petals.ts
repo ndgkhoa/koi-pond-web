@@ -1,6 +1,7 @@
 import { clamp, distance, type Point, TAU } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
-import type { Ripple } from '~/pond/effects/water-ripples';
+import { createPetalFall, fallingPose, type PetalFall } from '~/pond/effects/petal-fall';
+import type { WaterRipples } from '~/pond/effects/water-ripples';
 import { blossomInk } from '~/pond/render/ink-channels';
 import { openWaterPoint, type PondLayout } from '~/pond/scenery/pond-layout';
 
@@ -14,21 +15,28 @@ export interface Petal {
   r: number;
   drift: number;
   dockedUntil: number;
+  height: number;
+  fall: PetalFall | null;
 }
 
 const DOCK_GAP = 4;
 const RIPPLE_BAND = 16;
 const RIPPLE_PUSH = 140;
 const PAD_LINGER_REACH = 14;
+const TOUCHDOWN_RIPPLE = 0.45;
+const AIRBORNE_GROWTH = 0.6;
+const AIRBORNE_SPIN = 1.4;
 
 export class SakuraPetals {
   readonly #petals: Petal[] = [];
   readonly #layout: PondLayout;
   readonly #random: Random;
+  readonly #ripples: WaterRipples;
 
-  constructor(layout: PondLayout, random: Random, startTime: number) {
+  constructor(layout: PondLayout, random: Random, ripples: WaterRipples, startTime: number) {
     this.#layout = layout;
     this.#random = random;
+    this.#ripples = ripples;
     this.#scatter(startTime);
   }
 
@@ -36,16 +44,20 @@ export class SakuraPetals {
     return this.#petals;
   }
 
-  update(dt: number, time: number, ripples: readonly Ripple[]): void {
+  update(dt: number, time: number): void {
     const windX = 7 * Math.cos(time * 0.035);
     const windY = 3 * Math.sin(time * 0.047) + 1.5;
     const { stage, shoreline } = this.#layout;
     for (const petal of this.#petals) {
-      if (petal.dockedUntil) {
-        if (time > petal.dockedUntil) this.#respawnUnderCanopy(petal);
+      if (petal.fall) {
+        this.#descend(petal, petal.fall, dt);
         continue;
       }
-      this.#pushByRipples(petal, dt, ripples);
+      if (petal.dockedUntil) {
+        if (time > petal.dockedUntil) this.#releaseFromCanopy(petal);
+        continue;
+      }
+      this.#pushByRipples(petal, dt);
       const gust = Math.sin(time * 0.4 + petal.drift) * 3;
       petal.vx += (windX + gust - petal.vx) * dt * 0.3;
       petal.vy += (windY - petal.vy) * dt * 0.3;
@@ -57,7 +69,7 @@ export class SakuraPetals {
       if (shoreline.gap(petal.x, petal.y) < DOCK_GAP) {
         petal.dockedUntil = time + this.#random.range(25, 60);
       } else if (petal.x < -20 || petal.y > stage.height + 20) {
-        this.#respawnUnderCanopy(petal);
+        this.#releaseFromCanopy(petal);
       }
     }
   }
@@ -66,7 +78,8 @@ export class SakuraPetals {
     ctx.fillStyle = blossomInk(0.95);
     for (const petal of this.#petals) {
       ctx.beginPath();
-      ctx.ellipse(petal.x, petal.y, petal.r, petal.r * 0.62, petal.angle, 0, TAU);
+      const r = petal.r * (1 + petal.height * AIRBORNE_GROWTH);
+      ctx.ellipse(petal.x, petal.y, r, r * 0.62, petal.angle, 0, TAU);
       ctx.fill();
     }
   }
@@ -110,26 +123,28 @@ export class SakuraPetals {
       r: r.range(6, 10),
       drift: r.range(0, 10),
       dockedUntil,
+      height: 0,
+      fall: null,
     };
   }
 
-  #respawnUnderCanopy(petal: Petal): void {
-    const { canopy, shoreline, stage } = this.#layout;
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const a = this.#random.range(Math.PI * 0.5, Math.PI);
-      const d = this.#random.range(0.55, 1.05) * canopy.r;
-      const x = canopy.x + Math.cos(a) * d;
-      const y = canopy.y + Math.sin(a) * d;
-      if (shoreline.gap(x, y) > 10) {
-        Object.assign(petal, this.#newPetal(x, y, 0));
-        return;
-      }
-    }
-    Object.assign(petal, this.#newPetal(stage.width * 0.6, stage.height * 0.4, 0));
+  #releaseFromCanopy(petal: Petal): void {
+    const fall = createPetalFall(this.#layout, this.#random);
+    const start = fall?.from ?? openWaterPoint(this.#layout, this.#random);
+    Object.assign(petal, this.#newPetal(start.x, start.y, 0), { fall, height: fall ? 1 : 0 });
   }
 
-  #pushByRipples(petal: Petal, dt: number, ripples: readonly Ripple[]): void {
-    for (const ripple of ripples) {
+  #descend(petal: Petal, fall: PetalFall, dt: number): void {
+    fall.elapsed += dt;
+    Object.assign(petal, fallingPose(fall));
+    petal.angle += petal.spin * AIRBORNE_SPIN * dt;
+    if (petal.height > 0) return;
+    petal.fall = null;
+    this.#ripples.add(petal.x, petal.y, TOUCHDOWN_RIPPLE);
+  }
+
+  #pushByRipples(petal: Petal, dt: number): void {
+    for (const ripple of this.#ripples.active) {
       if (ripple.radius <= 0) continue;
       const dx = petal.x - ripple.x;
       const dy = petal.y - ripple.y;

@@ -85,6 +85,31 @@ describe('pond world simulation', () => {
     expect(world.food.count).toBe(MAX_FOOD_PELLETS);
   });
 
+  it('drops petals from the canopy and ripples where they touch down', () => {
+    const world = new PondWorld(
+      createStage(1288, 710),
+      createRandom(8),
+      createMotionPreference(false),
+      0,
+    );
+    let airborne = 0;
+    let touchdowns = 0;
+    let falling = new Set<object>();
+    simulate(world, 120, () => {
+      for (const petal of world.petals.all) {
+        if (!falling.has(petal) || petal.fall) continue;
+        touchdowns++;
+        expect(world.ripples.active.some((r) => Math.hypot(r.x - petal.x, r.y - petal.y) < 1)).toBe(
+          true,
+        );
+      }
+      falling = new Set(world.petals.all.filter((petal) => petal.fall));
+      airborne = Math.max(airborne, falling.size);
+    });
+    expect(airborne).toBeGreaterThan(0);
+    expect(touchdowns).toBeGreaterThan(0);
+  });
+
   it('holds petals still when reduced motion is requested', () => {
     const world = new PondWorld(
       createStage(1288, 710),
