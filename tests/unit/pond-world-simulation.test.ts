@@ -137,6 +137,20 @@ describe('pond world simulation', () => {
     expect(Math.max(...gaps)).toBeLessThan(10);
   });
 
+  it('never scatters petals on the stones or the basin', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const { petals, layout } = new PondWorld(
+        createStage(1440, 810),
+        createRandom(seed),
+        createMotionPreference(false),
+        0,
+      );
+      for (const petal of petals.all) {
+        expect(stoneGap(layout.stones, petal.x, petal.y)).toBeGreaterThan(petal.r);
+      }
+    }
+  });
+
   it('rests drifting petals against stones instead of sliding over them', () => {
     const world = new PondWorld(
       createStage(1288, 710),

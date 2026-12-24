@@ -1,39 +1,25 @@
-import { clamp, distance, type Point, TAU } from '~/pond/core/math';
+import { clamp, distance, TAU } from '~/pond/core/math';
 import type { Random } from '~/pond/core/random';
 import { createPetalFall, fallingPose, type PetalFall } from '~/pond/effects/petal-fall';
+import { createPetal, type Petal, RESTING, scatterPetals } from '~/pond/effects/petal-scatter';
 import type { WaterRipples } from '~/pond/effects/water-ripples';
 import { blossomInk } from '~/pond/render/ink-channels';
 import { openWaterPoint, type PondLayout } from '~/pond/scenery/pond-layout';
 import { stoneGap } from '~/pond/scenery/shore-stones';
 
-export interface Petal {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  angle: number;
-  spin: number;
-  r: number;
-  drift: number;
-  dockedUntil: number;
-  height: number;
-  fade: number;
-  fall: PetalFall | null;
-}
-
 const DOCK_GAP = 4;
+const EXIT_MARGIN = 20;
 const RIPPLE_BAND = 16;
 const RIPPLE_PUSH = 140;
 const PAD_LINGER_REACH = 14;
 const DOCK_FADE_SECONDS = 2.5;
-const RESTING = Number.POSITIVE_INFINITY;
 const FALL_INTERVAL = [6, 8] as const;
 const TOUCHDOWN_RIPPLE = 0.45;
 const AIRBORNE_GROWTH = 0.6;
 const AIRBORNE_SPIN = 1.4;
 
 export class SakuraPetals {
-  readonly #petals: Petal[] = [];
+  readonly #petals: Petal[];
   readonly #layout: PondLayout;
   readonly #random: Random;
   readonly #ripples: WaterRipples;
@@ -44,7 +30,7 @@ export class SakuraPetals {
     this.#random = random;
     this.#ripples = ripples;
     this.#nextFall = startTime + random.range(1, 3);
-    this.#scatter();
+    this.#petals = scatterPetals(layout, random);
   }
 
   get all(): readonly Petal[] {
@@ -76,11 +62,9 @@ export class SakuraPetals {
       petal.y += petal.vy * dt;
       petal.angle += petal.spin * dt;
       const bankGap = shoreline.gap(petal.x, petal.y);
-      if (Math.min(bankGap, stoneGap(stones, petal.x, petal.y)) < DOCK_GAP) {
-        petal.dockedUntil = RESTING;
-      } else if (petal.x < -20 || petal.y > stage.height + 20) {
-        petal.dockedUntil = RESTING;
-      }
+      const ashore = Math.min(bankGap, stoneGap(stones, petal.x, petal.y)) < DOCK_GAP;
+      const drifted = petal.x < -EXIT_MARGIN || petal.y > stage.height + EXIT_MARGIN;
+      if (ashore || drifted) petal.dockedUntil = RESTING;
     }
   }
 
@@ -97,59 +81,22 @@ export class SakuraPetals {
   #pickNextFall(time: number): void {
     if (time < this.#nextFall) return;
     const resting = this.#petals.filter((petal) => petal.dockedUntil === RESTING);
-    const petal = resting[Math.floor(this.#random.range(0, resting.length))];
+    const petal =
+      resting[Math.floor(this.#random.range(0, resting.length))] ??
+      this.#petals.find((afloat) => !(afloat.fall || afloat.dockedUntil));
     if (!petal) return;
+    this.#petals.push(...this.#petals.splice(this.#petals.indexOf(petal), 1));
     petal.dockedUntil = time + DOCK_FADE_SECONDS;
     this.#nextFall = time + this.#random.range(...FALL_INTERVAL);
-  }
-
-  #scatter(): void {
-    const { width, height } = this.#layout.stage;
-    const clusters = clamp(Math.round((width * height) / 58000), 7, 28);
-    for (let k = 0; k < clusters; k++) {
-      const docked = k % 2 === 0;
-      const center = docked ? this.#shorePoint() : openWaterPoint(this.#layout, this.#random);
-      const count = Math.floor(this.#random.range(1, docked ? 6 : 3));
-      for (let j = 0; j < count; j++) {
-        const x = center.x + this.#random.range(-16, 16);
-        const y = center.y + this.#random.range(-6, 6);
-        this.#petals.push(this.#newPetal(x, y, docked ? RESTING : 0));
-      }
-    }
-  }
-
-  #shorePoint(): Point {
-    const { stage, shoreline } = this.#layout;
-    if (this.#random.chance(0.6)) {
-      const x = stage.width * this.#random.range(0.3, 0.95);
-      return { x, y: shoreline.topEdge(x) + this.#random.range(-2, 6) };
-    }
-    const y = stage.height * this.#random.range(0.08, 0.75);
-    return { x: shoreline.rightEdge(y) + this.#random.range(-6, 2), y };
-  }
-
-  #newPetal(x: number, y: number, dockedUntil: number): Petal {
-    const r = this.#random;
-    return {
-      x,
-      y,
-      vx: 0,
-      vy: 0,
-      angle: r.range(0, TAU),
-      spin: r.range(-0.6, 0.6),
-      r: r.range(6, 10),
-      drift: r.range(0, 10),
-      dockedUntil,
-      height: 0,
-      fade: 1,
-      fall: null,
-    };
   }
 
   #releaseFromCanopy(petal: Petal): void {
     const fall = createPetalFall(this.#layout, this.#random);
     const start = fall?.from ?? openWaterPoint(this.#layout, this.#random);
-    Object.assign(petal, this.#newPetal(start.x, start.y, 0), { fall, height: fall ? 1 : 0 });
+    Object.assign(petal, createPetal(this.#random, start.x, start.y, 0), {
+      fall,
+      height: fall ? 1 : 0,
+    });
   }
 
   #descend(petal: Petal, fall: PetalFall, dt: number): void {
