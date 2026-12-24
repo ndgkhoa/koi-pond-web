@@ -27,7 +27,7 @@ export class PondWorld {
     this.shore = buildShoreMap(this.layout);
     this.ripples = new WaterRipples(motion);
     this.food = new KoiFood(this.ripples, random, (x, y) => isOpenWater(this.shore, stage, x, y));
-    this.petals = new SakuraPetals(this.layout, random, startTime);
+    this.petals = new SakuraPetals(this.layout, random, this.ripples, startTime);
     this.school = KOI_LINEUP.map((variety) => new KoiFish(variety, this.layout, random)).sort(
       (a, b) => b.depth - a.depth,
     );
@@ -38,7 +38,7 @@ export class PondWorld {
     for (const koi of this.school) koi.update(dt, time, this.#swim);
     this.ripples.update(dt);
     this.food.update(dt);
-    if (!this.#motion.reduced) this.petals.update(dt, time, this.ripples.active);
+    if (!this.#motion.reduced) this.petals.update(dt, time);
   }
 
   draw(ctx: CanvasRenderingContext2D, time: number): void {

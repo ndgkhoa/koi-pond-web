@@ -89,6 +89,9 @@ frame), the rewrite measured 60 fps against 48.7 fps on the same machine.
   tail stays attached once it is sampled into cells.
 - Food only lands on open water (`isOpenWater`). Pellets on the bank would be hidden by shore
   glyphs and often out of reach of the koi.
+- Petals leave the canopy on a `PetalFall`: a swaying path to a landing point on open water,
+  drawn larger while high. Touchdown adds a small ripple and hands the petal to the drift
+  simulation. Docked petals are released again after a while, so about ten land per minute.
 - `shoreline.topEdge/rightEdge` clamp their curve parameter to `[0, 1]`. Without that, a
   negative base raised to `1.6` returned `NaN` and koi vanished. A unit simulation covers it.
 

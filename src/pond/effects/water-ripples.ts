@@ -11,6 +11,7 @@ export interface Ripple {
 
 const RIPPLE_SPEED = 40;
 const RIPPLE_FADE = 0.42;
+const RIPPLE_LINE_WIDTH = 5;
 const ECHO_DELAY_RADIUS = -14;
 
 export class WaterRipples {
@@ -47,7 +48,7 @@ export class WaterRipples {
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = RIPPLE_LINE_WIDTH;
     for (const ripple of this.#ripples) {
       if (ripple.radius <= 0) continue;
       ctx.strokeStyle = glintInk(0.4 + 0.6 * ripple.life);
