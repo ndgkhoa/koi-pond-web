@@ -35,6 +35,16 @@ const stoneEdge = (stone: Stone, angle: number): number =>
   stone.r *
   (1 + 0.12 * Math.sin(angle * 3 + stone.phase) + 0.07 * Math.sin(angle * 5 + stone.phase * 2));
 
+export const stoneGap = (stones: readonly Stone[], px: number, py: number): number => {
+  let gap = Number.POSITIVE_INFINITY;
+  for (const stone of stones) {
+    const dx = px - stone.x;
+    const dy = py - stone.y;
+    gap = Math.min(gap, Math.hypot(dx, dy) - stoneEdge(stone, Math.atan2(dy, dx)));
+  }
+  return gap;
+};
+
 const litStone = (dx: number, dy: number, edge: number, hash: number): ShoreGlyph => {
   const nx = dx / edge;
   const ny = dy / edge;
