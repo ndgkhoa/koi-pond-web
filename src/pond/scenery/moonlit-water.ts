@@ -58,10 +58,12 @@ const moonStreakCode = (
   return MOON_CODES[moonTone(streak)]?.[streak > 0.3 ? 3 : 2] ?? null;
 };
 
-const WATER_THRESHOLDS = [0.12, 0.42, 0.5, 0.6, 0.7];
+const STILL_WATER_THRESHOLD = 0.12;
+const WATER_THRESHOLDS = [STILL_WATER_THRESHOLD, 0.42, 0.5, 0.6, 0.7];
 
-const waterRampIndex = (w: number): number => {
-  let index = 0;
+const waterRampIndex = (w: number, calm: number): number => {
+  if (w < STILL_WATER_THRESHOLD + calm) return 0;
+  let index = 1;
   while (index < WATER_THRESHOLDS.length && w >= (WATER_THRESHOLDS[index] ?? 0)) index++;
   return index;
 };
@@ -74,13 +76,14 @@ export const waterCode = (
   light: number,
   dim: boolean,
   level: number,
+  calm: number,
 ): GlyphCode => {
   if (light > 0.08 && !dim) {
     const streak = moonStreakCode(col, row, t, light, wave);
     if (streak !== null) return streak;
   }
   const w = 0.38 + level + wave * 0.26 + (cellHash(col, row) - 0.5) * 0.3;
-  return WATER_CODES[waterTone(w, dim)]?.[waterRampIndex(w)] ?? 0;
+  return WATER_CODES[waterTone(w, dim)]?.[waterRampIndex(w, calm)] ?? 0;
 };
 
 export const writeWaterGlow = (

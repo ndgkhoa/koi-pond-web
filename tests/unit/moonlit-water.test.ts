@@ -21,16 +21,31 @@ describe('moonlit water', () => {
   it('produces valid water glyphs across lit, dim and deep cells', () => {
     for (let col = 0; col < 40; col++) {
       const wave = waterWave(col, 3, 1.5);
-      for (const [light, dim, level] of [
-        [0, false, 0],
-        [0.9, false, 0.1],
-        [0.5, true, -0.2],
+      for (const [light, dim, level, calm] of [
+        [0, false, 0, 0],
+        [0.9, false, 0.1, 0.2],
+        [0.5, true, -0.2, 0.3],
       ] as const) {
-        const code = waterCode(col, 3, 1.5, wave, light, dim, level);
+        const code = waterCode(col, 3, 1.5, wave, light, dim, level, calm);
         expect(code).not.toBe(EMPTY_GLYPH);
         expect(decodeGlyph(code).charIndex).toBeLessThan(GLYPH_CHARSET.length);
       }
     }
+  });
+
+  it('leaves more cells empty as the water gets calmer', () => {
+    const emptyCells = (calm: number): number => {
+      let empty = 0;
+      for (let row = 0; row < 40; row++) {
+        for (let col = 0; col < 100; col++) {
+          const code = waterCode(col, row, 2, waterWave(col, row, 2), 0, false, 0, calm);
+          if (GLYPH_CHARSET[decodeGlyph(code).charIndex] === ' ') empty++;
+        }
+      }
+      return empty;
+    };
+    expect(emptyCells(0.15)).toBeGreaterThan(emptyCells(0));
+    expect(emptyCells(0.3)).toBeGreaterThan(emptyCells(0.15));
   });
 
   it('writes glow into the rgb channels only', () => {

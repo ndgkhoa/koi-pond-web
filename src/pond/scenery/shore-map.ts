@@ -1,6 +1,6 @@
 import { cellCenterX, cellCenterY } from '~/pond/core/stage';
 import { EMPTY_GLYPH } from '~/pond/render/glyph-palette';
-import { hollowShadow, landGlyph, waterDepth } from '~/pond/scenery/land-and-depth';
+import { hollowShadow, landGlyph, waterCalm, waterDepth } from '~/pond/scenery/land-and-depth';
 import { moonLight } from '~/pond/scenery/moonlit-water';
 import type { PondLayout } from '~/pond/scenery/pond-layout';
 import { canopyGlyph } from '~/pond/scenery/sakura-canopy';
@@ -12,6 +12,7 @@ export interface ShoreMap {
   readonly glow: Uint8Array;
   readonly waterShade: Float32Array;
   readonly waterLevel: Float32Array;
+  readonly waterCalm: Float32Array;
   readonly moonLight: Float32Array;
 }
 
@@ -35,6 +36,7 @@ export const buildShoreMap = (layout: PondLayout): ShoreMap => {
     glow: new Uint8Array(size),
     waterShade: new Float32Array(size),
     waterLevel: new Float32Array(size),
+    waterCalm: new Float32Array(size),
     moonLight: new Float32Array(size),
   };
   for (let row = 0; row < rows; row++) {
@@ -56,6 +58,7 @@ export const buildShoreMap = (layout: PondLayout): ShoreMap => {
       const depth = waterDepth(layout.stage, px, py, gap, bed);
       map.waterShade[i] = depth.shade;
       map.waterLevel[i] = depth.level;
+      map.waterCalm[i] = waterCalm(px, py, gap);
       map.moonLight[i] = moonLight(layout.moon, px, py);
     }
   }

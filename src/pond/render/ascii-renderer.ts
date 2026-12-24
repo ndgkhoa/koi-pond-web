@@ -114,6 +114,7 @@ export class AsciiRenderer {
     const wave = waterWave(col, row, t);
     const dim = shadowed || shade < 0.5;
     writeWaterGlow(out, i * 4, light, wave, (shadowed ? 0.4 : 1) * shade);
-    return waterCode(col, row, t, wave, light, dim, shore.waterLevel[i] ?? 0);
+    const level = shore.waterLevel[i] ?? 0;
+    return waterCode(col, row, t, wave, light, dim, level, shore.waterCalm[i] ?? 0);
   }
 }
